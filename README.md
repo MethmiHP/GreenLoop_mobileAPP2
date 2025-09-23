@@ -1,4 +1,4 @@
-# Pelaguard - Ocean Conservation App
+# GreenLoop - Ocean Conservation App
 
 A React Native mobile app built with Expo for ocean conservation and environmental awareness.
 

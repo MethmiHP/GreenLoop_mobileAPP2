@@ -10,10 +10,10 @@ import {
 
 const HomeScreen = () => {
   const [habits, setHabits] = useState([
-    { id: 1, title: 'Use Reusable Water Bottle', description: 'Avoid single-use plastic bottles', points: '+50 points/day', completed: true },
-    { id: 2, title: 'Say No to Plastic Bags', description: 'Bring your own shopping bags', points: '+30 points/day', completed: false },
-    { id: 3, title: 'Join Beach Cleanups', description: 'Participate in monthly cleanups', points: '+200 points/day', completed: false },
-    { id: 4, title: 'Choose Eco Products', description: 'Buy sustainable alternatives', points: '+200 points/day', completed: false },
+    { id: 1, title: 'Sort Recyclables Daily', description: 'Properly separate plastic, paper, glass', points: '+40 points/day', completed: true },
+    { id: 2, title: 'Upcycle Old Items', description: 'Transform waste into useful products', points: '+60 points/day', completed: false },
+    { id: 3, title: 'Join Community Swaps', description: 'Trade items with neighbors', points: '+100 points/day', completed: false },
+    { id: 4, title: 'Buy Refurbished', description: 'Choose second-hand electronics', points: '+80 points/day', completed: false },
   ]);
 
   const toggleHabit = (id) => {
@@ -25,9 +25,9 @@ const HomeScreen = () => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#171836" />
+      <StatusBar barStyle="light-content" backgroundColor="#2D5016" />
 
-      {/* Header decor to match other pages */}
+      {/* Header decor to match recycling theme */}
       <View style={styles.headerDecor}>
         <View style={styles.hCircleLeft} />
         <View style={styles.hCircleRight} />
@@ -46,15 +46,15 @@ const HomeScreen = () => {
 
         {/* Floating Impact card */}
         <View style={styles.impactCard}>
-          <Text style={styles.impactLabel}>Your Impact Score</Text>
-          <Text style={styles.impactScore}>847</Text>
+          <Text style={styles.impactLabel}>Your GreenLoop Score</Text>
+          <Text style={styles.impactScore}>1,247</Text>
           <View style={styles.weeklyProgress}>
-            <Text style={styles.progressIcon}>📈</Text>
-            <Text style={styles.weeklyText}>+127 this week</Text>
+            <Text style={styles.progressIcon}>♻️</Text>
+            <Text style={styles.weeklyText}>+185 this week</Text>
           </View>
-          <Text style={styles.factTitle}>Ocean Fact of the Day</Text>
+          <Text style={styles.factTitle}>Recycling Fact of the Day</Text>
           <Text style={styles.factText}>
-            The Great Pacific Garbage Patch is twice the size of Texas! But with your help, we can make it smaller every day.
+            Recycling one aluminum can saves enough energy to power a TV for 3 hours! Keep up the great work.
           </Text>
         </View>
       </View>
@@ -62,28 +62,28 @@ const HomeScreen = () => {
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Impact Score Card */}
         <View style={styles.impactCard}>
-          <Text style={styles.impactLabel}>Your Impact Score</Text>
-          <Text style={styles.impactScore}>847</Text>
+          <Text style={styles.impactLabel}>Your GreenLoop Score</Text>
+          <Text style={styles.impactScore}>1,247</Text>
           <View style={styles.weeklyProgress}>
-            <Text style={styles.progressIcon}>📈</Text>
-            <Text style={styles.weeklyText}>+127 this week</Text>
+            <Text style={styles.progressIcon}>♻️</Text>
+            <Text style={styles.weeklyText}>+185 this week</Text>
           </View>
-          <Text style={styles.factTitle}>Ocean Fact of the Day</Text>
+          <Text style={styles.factTitle}>Recycling Fact of the Day</Text>
           <Text style={styles.factText}>
-            The Great Pacific Garbage Patch is twice the size of Texas! But with your help, we can make it smaller every day.
+            Recycling one aluminum can saves enough energy to power a TV for 3 hours! Keep up the great work.
           </Text>
         </View>
 
-        {/* Ocean Awareness */}
+        {/* Recycle Guide */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <View style={styles.sectionIcon}>
-              <Text style={styles.sectionIconText}>≡</Text>
+              <Text style={styles.sectionIconText}>📖</Text>
             </View>
             <View style={styles.sectionInfo}>
-              <Text style={styles.sectionTitle}>Ocean Awareness</Text>
-              <Text style={styles.sectionSubtitle}>Learn shocking facts & solutions</Text>
-              <Text style={styles.sectionStats}>47 facts discovered</Text>
+              <Text style={styles.sectionTitle}>Recycle Guide</Text>
+              <Text style={styles.sectionSubtitle}>Learn what, where & how to recycle</Text>
+              <Text style={styles.sectionStats}>23 materials mastered</Text>
             </View>
             <Text style={styles.chevron}>›</Text>
           </View>
@@ -96,8 +96,8 @@ const HomeScreen = () => {
               <Text style={styles.habitsIconText}>✓</Text>
             </View>
             <View style={styles.habitsInfo}>
-              <Text style={styles.habitsTitle}>Eco Habits Tracker</Text>
-              <Text style={styles.habitsSubtitle}>Build planet-saving habits</Text>
+              <Text style={styles.habitsTitle}>Green Habits Tracker</Text>
+              <Text style={styles.habitsSubtitle}>Build sustainable daily routines</Text>
               <View style={styles.habitsStats}>
                 <Text style={styles.habitsStatsText}>{completedCount}/{totalCount} habits active</Text>
               </View>
@@ -106,16 +106,46 @@ const HomeScreen = () => {
           </View>
         </View>
 
-        {/* Action Events */}
+        {/* Item Exchange */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeader}>
             <View style={styles.sectionIcon}>
-              <Text style={styles.sectionIconText}>👥</Text>
+              <Text style={styles.sectionIconText}>🔄</Text>
             </View>
             <View style={styles.sectionInfo}>
-              <Text style={styles.sectionTitle}>Action Events</Text>
-              <Text style={styles.sectionSubtitle}>Join Local ocean heroes</Text>
-              <Text style={styles.sectionStats}>12 events near you</Text>
+              <Text style={styles.sectionTitle}>Item Exchange</Text>
+              <Text style={styles.sectionSubtitle}>Trade, sell & give away items</Text>
+              <Text style={styles.sectionStats}>8 items available nearby</Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </View>
+        </View>
+
+        {/* Pickup Scheduler */}
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionIcon}>
+              <Text style={styles.sectionIconText}>🚛</Text>
+            </View>
+            <View style={styles.sectionInfo}>
+              <Text style={styles.sectionTitle}>Pickup Scheduler</Text>
+              <Text style={styles.sectionSubtitle}>Schedule recycling & donation pickups</Text>
+              <Text style={styles.sectionStats}>Next pickup: Tomorrow 2 PM</Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </View>
+        </View>
+
+        {/* DIY Upcycling */}
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}>
+            <View style={styles.sectionIcon}>
+              <Text style={styles.sectionIconText}>🔨</Text>
+            </View>
+            <View style={styles.sectionInfo}>
+              <Text style={styles.sectionTitle}>DIY Upcycling</Text>
+              <Text style={styles.sectionSubtitle}>Creative projects from waste</Text>
+              <Text style={styles.sectionStats}>15 projects completed</Text>
             </View>
             <Text style={styles.chevron}>›</Text>
           </View>
@@ -134,7 +164,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8FAFC',
   },
   headerDecor: {
-    backgroundColor: '#171836',
+    backgroundColor: '#2D5016',
     paddingTop: 56,
     paddingBottom: 36,
     paddingHorizontal: 20,
@@ -149,7 +179,7 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 110,
-    backgroundColor: '#2A2D86',
+    backgroundColor: '#4A7C23',
   },
   hCircleRight: {
     position: 'absolute',
@@ -158,7 +188,7 @@ const styles = StyleSheet.create({
     width: 280,
     height: 280,
     borderRadius: 140,
-    backgroundColor: '#6F52ED',
+    backgroundColor: '#65A30D',
   },
   headerTopRow: {
     flexDirection: 'row',
@@ -229,7 +259,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   weeklyText: {
-    color: '#10B981',
+    color: '#22C55E',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -296,7 +326,7 @@ const styles = StyleSheet.create({
     color: '#D1D5DB',
   },
   habitsCard: {
-    backgroundColor: '#374151',
+    backgroundColor: '#16A34A',
     marginHorizontal: 20,
     marginBottom: 12,
     borderRadius: 16,
@@ -315,7 +345,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(255,255,255,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 16,
@@ -335,11 +365,11 @@ const styles = StyleSheet.create({
   },
   habitsSubtitle: {
     fontSize: 14,
-    color: 'rgba(255,255,255,0.7)',
+    color: 'rgba(255,255,255,0.8)',
     marginBottom: 8,
   },
   habitsStats: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: 'rgba(255,255,255,0.25)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
@@ -352,7 +382,7 @@ const styles = StyleSheet.create({
   },
   chevronWhite: {
     fontSize: 24,
-    color: 'rgba(255,255,255,0.5)',
+    color: 'rgba(255,255,255,0.6)',
   },
   bottomSpacer: {
     height: 100,

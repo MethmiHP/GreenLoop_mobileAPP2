@@ -10,6 +10,7 @@ import Onboarding2 from '../components/screens/Onboarding2';
 import Onboarding3 from '../components/screens/Onboarding3';
 import LoginScreen from '../components/screens/LoginScreen';
 import SignupScreen from '../components/screens/SignupScreen';
+import HomeScreen from '../components/screens/HomeScreen';
 import TabNavigator from './TabNavigator';
 
 const Stack = createStackNavigator();
@@ -18,7 +19,7 @@ const StackNavigator = () => {
   return (
     <NavigationContainer>
       <Stack.Navigator 
-        initialRouteName="LaunchScreen"
+        initialRouteName="MainTabs"
         screenOptions={{
           headerShown: false,
           gestureEnabled: false,
@@ -31,6 +32,7 @@ const StackNavigator = () => {
         <Stack.Screen name="Onboarding3" component={Onboarding3} />
         <Stack.Screen name="LoginScreen" component={LoginScreen} />
         <Stack.Screen name="SignupScreen" component={SignupScreen} />
+        <Stack.Screen name="HomeScreen" component={HomeScreen} />
         <Stack.Screen name="MainTabs" component={TabNavigator} />
       </Stack.Navigator>
     </NavigationContainer>
