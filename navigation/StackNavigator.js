@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import { NavigationContainer } from '@react-navigation/native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Import screens
 import LaunchScreen from '../components/screens/LaunchScreen';
@@ -16,10 +17,35 @@ import TabNavigator from './TabNavigator';
 const Stack = createStackNavigator();
 
 const StackNavigator = () => {
+  // For development - always show onboarding
+  const [initialRoute, setInitialRoute] = useState('LaunchScreen');
+  
+  // Uncomment the following useEffect if you want production behavior
+  // where onboarding only shows on first install
+  /*
+  useEffect(() => {
+    const checkOnboardingStatus = async () => {
+      try {
+        const hasCompletedOnboarding = await AsyncStorage.getItem('hasCompletedOnboarding');
+        if (hasCompletedOnboarding === 'true') {
+          setInitialRoute('MainTabs');
+        } else {
+          setInitialRoute('LaunchScreen');
+        }
+      } catch (error) {
+        console.log('Error checking onboarding status:', error);
+        setInitialRoute('LaunchScreen'); // Default to onboarding on error
+      }
+    };
+    
+    checkOnboardingStatus();
+  }, []);
+  */
+
   return (
     <NavigationContainer>
       <Stack.Navigator 
-        initialRouteName="MainTabs"
+        initialRouteName={initialRoute} // Changed from "MainTabs" to show onboarding
         screenOptions={{
           headerShown: false,
           gestureEnabled: false,
