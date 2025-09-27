@@ -1,3 +1,4 @@
+import './firebase';
 import React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import StackNavigator from './navigation/StackNavigator';

@@ -1,392 +1,426 @@
-import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  StatusBar,
-} from 'react-native';
+// // // // components/screens/HomeScreen.js
+// // // import React, { useEffect, useState } from 'react';
+// // // import { View, Text, StyleSheet, Button } from 'react-native';
+// // // import { onAuthStateChanged, signOut } from 'firebase/auth';
+// // // import { doc, getDoc } from 'firebase/firestore';
+// // // import { auth, db } from '../../firebase'; // adjust path if needed
 
-const HomeScreen = () => {
-  const [habits, setHabits] = useState([
-    { id: 1, title: 'Sort Recyclables Daily', description: 'Properly separate plastic, paper, glass', points: '+40 points/day', completed: true },
-    { id: 2, title: 'Upcycle Old Items', description: 'Transform waste into useful products', points: '+60 points/day', completed: false },
-    { id: 3, title: 'Join Community Swaps', description: 'Trade items with neighbors', points: '+100 points/day', completed: false },
-    { id: 4, title: 'Buy Refurbished', description: 'Choose second-hand electronics', points: '+80 points/day', completed: false },
-  ]);
+// // // const HomeScreen = () => {
+// // //   const [userInfo, setUserInfo] = useState(null);
+// // //   const [profile, setProfile]   = useState(null);
 
-  const toggleHabit = (id) => {
-    setHabits(habits.map(h => h.id === id ? { ...h, completed: !h.completed } : h));
-  };
+// // //   // 👇 Paste this effect here
+// // //   useEffect(() => {
+// // //     const unsub = onAuthStateChanged(auth, async (u) => {
+// // //       if (u) {
+// // //         console.log('✅ Signed in:', u.uid, u.email);
+// // //         setUserInfo({ uid: u.uid, email: u.email, displayName: u.displayName });
 
-  const completedCount = habits.filter(h => h.completed).length;
-  const totalCount = habits.length;
+// // //         const snap = await getDoc(doc(db, 'users', u.uid));
+// // //         console.log('📄 Profile exists?', snap.exists(), snap.data());
+// // //         setProfile(snap.exists() ? snap.data() : null);
+// // //       } else {
+// // //         console.log('🚪 Signed out');
+// // //         setUserInfo(null);
+// // //         setProfile(null);
+// // //       }
+// // //     });
+// // //     return unsub;
+// // //   }, []);
+
+// // //   return (
+// // //     <View style={styles.container}>
+// // //       <Text style={styles.title}>Home</Text>
+
+// // //       <Text style={styles.label}>Auth user:</Text>
+// // //       <Text style={styles.value}>
+// // //         {userInfo ? `${userInfo.email} (${userInfo.uid})` : 'not signed in'}
+// // //       </Text>
+
+// // //       <Text style={styles.label}>Profile document:</Text>
+// // //       <Text style={styles.value}>
+// // //         {profile ? JSON.stringify(profile, null, 2) : 'no profile loaded'}
+// // //       </Text>
+
+// // //       <Button title="Sign out" onPress={() => signOut(auth)} />
+// // //     </View>
+// // //   );
+// // // };
+
+// // // export default HomeScreen;
+
+// // // const styles = StyleSheet.create({
+// // //   container: { flex: 1, padding: 16, paddingTop: 48, backgroundColor: '#fff' },
+// // //   title: { fontSize: 22, fontWeight: '700', marginBottom: 16 },
+// // //   label: { marginTop: 12, fontWeight: '600' },
+// // //   value: { marginTop: 6, color: '#111' },
+// // // });
+
+// // // components/screens/HomeScreen.js
+// // import React, { useEffect, useState } from 'react';
+// // import { View, Text, StyleSheet, Button } from 'react-native';
+// // import { onAuthStateChanged, signOut } from 'firebase/auth';
+// // import { doc, getDoc } from 'firebase/firestore';
+// // import { auth, db } from '../../firebase'; // adjust path if needed
+
+// // const HomeScreen = () => {
+// //   const [userInfo, setUserInfo] = useState(null);
+// //   const [profile, setProfile]   = useState(null);
+
+// //   useEffect(() => {
+// //     const unsub = onAuthStateChanged(auth, async (u) => {
+// //       if (!u) {
+// //         console.log('🚪 Signed out');
+// //         setUserInfo(null);
+// //         setProfile(null);
+// //         return;
+// //       }
+
+// //       console.log('✅ Signed in:', u.uid, u.email);
+// //       setUserInfo({ uid: u.uid, email: u.email, displayName: u.displayName });
+
+// //       try {
+// //         // 1) Try normal user profile
+// //         const userSnap = await getDoc(doc(db, 'users', u.uid));
+// //         if (userSnap.exists()) {
+// //           console.log('📄 User profile:', userSnap.data());
+// //           setProfile({ role: userSnap.data()?.role ?? 'customer', ...userSnap.data() });
+// //           return;
+// //         }
+
+// //         // 2) Try recycling center profile (Option 2 flow)
+// //         const centerSnap = await getDoc(doc(db, 'recycleCenters', u.uid));
+// //         if (centerSnap.exists()) {
+// //           console.log('🏢 Center profile:', centerSnap.data());
+// //           setProfile({ role: 'center', ...centerSnap.data() });
+// //           return;
+// //         }
+
+// //         console.log('📄 Profile exists? false');
+// //         setProfile(null);
+// //       } catch (err) {
+// //         console.warn('Failed to load profile', err);
+// //         setProfile(null);
+// //       }
+// //     });
+
+// //     return unsub;
+// //   }, []);
+
+// //   return (
+// //     <View style={styles.container}>
+// //       <Text style={styles.title}>Home</Text>
+
+// //       <Text style={styles.label}>Auth user:</Text>
+// //       <Text style={styles.value}>
+// //         {userInfo ? `${userInfo.email} (${userInfo.uid})` : 'not signed in'}
+// //       </Text>
+
+// //       <Text style={styles.label}>Profile document:</Text>
+// //       <Text style={styles.value}>
+// //         {profile ? JSON.stringify(profile, null, 2) : 'no profile loaded'}
+// //       </Text>
+
+// //       <Button title="Sign out" onPress={() => signOut(auth)} />
+// //     </View>
+// //   );
+// // };
+
+// // export default HomeScreen;
+
+// // const styles = StyleSheet.create({
+// //   container: { flex: 1, padding: 16, paddingTop: 48, backgroundColor: '#fff' },
+// //   title: { fontSize: 22, fontWeight: '700', marginBottom: 16 },
+// //   label: { marginTop: 12, fontWeight: '600' },
+// //   value: { marginTop: 6, color: '#111' },
+// // });
+
+// // components/screens/HomeScreen.js
+// import React, { useEffect, useState } from 'react';
+// import { View, Text, StyleSheet, Button } from 'react-native';
+// import { onAuthStateChanged, signOut } from 'firebase/auth';
+// import { doc, getDoc } from 'firebase/firestore';
+// import { auth, db } from '../../firebase';
+
+// export default function HomeScreen() {
+//   const [userInfo, setUserInfo] = useState(null);
+//   const [profile, setProfile]   = useState(null);
+//   const [role, setRole]         = useState(null); // 'customer' | 'center' | null
+
+//   useEffect(() => {
+//     const unsub = onAuthStateChanged(auth, async (u) => {
+//       if (!u) {
+//         console.log('🚪 Signed out');
+//         setUserInfo(null);
+//         setProfile(null);
+//         setRole(null);
+//         return;
+//       }
+
+//       console.log('✅ Signed in:', u.uid, u.email);
+//       setUserInfo({ uid: u.uid, email: u.email });
+
+//       // 1) Try users/{uid}
+//       const userSnap = await getDoc(doc(db, 'users', u.uid));
+//       if (userSnap.exists()) {
+//         console.log('📄 User profile:', userSnap.data());
+//         setRole(userSnap.data().role ?? 'customer');
+//         setProfile(userSnap.data());
+//         return;
+//       }
+
+//       // 2) Try recycleCenters/{uid}
+//       const centerSnap = await getDoc(doc(db, 'recycleCenters', u.uid));
+//       if (centerSnap.exists()) {
+//         console.log('🏢 Center profile:', centerSnap.data());
+//         setRole('center');
+//         setProfile(centerSnap.data());
+//         return;
+//       }
+
+//       // 3) Nothing found
+//       console.log('❓ No profile doc found for this UID');
+//       setRole('unknown');
+//       setProfile(null);
+//     });
+
+//     return unsub;
+//   }, []);
+
+//   return (
+//     <View style={styles.container}>
+//       <Text style={styles.title}>Home</Text>
+
+//       <Text style={styles.label}>Auth user:</Text>
+//       <Text style={styles.value}>
+//         {userInfo ? `${userInfo.email} (${userInfo.uid})` : 'not signed in'}
+//       </Text>
+
+//       <Text style={styles.label}>Detected role:</Text>
+//       <Text style={styles.value}>{role ?? '—'}</Text>
+
+//       <Text style={styles.label}>Profile document:</Text>
+//       <Text style={styles.value}>
+//         {profile ? JSON.stringify(profile, null, 2) : 'no profile loaded'}
+//       </Text>
+
+//       <Button title="Sign out" onPress={() => signOut(auth)} />
+//     </View>
+//   );
+// }
+
+// const styles = StyleSheet.create({
+//   container: { flex: 1, padding: 16, paddingTop: 48, backgroundColor: '#fff' },
+//   title: { fontSize: 22, fontWeight: '700', marginBottom: 16 },
+//   label: { marginTop: 12, fontWeight: '600' },
+//   value: { marginTop: 6, color: '#111' },
+// });
+
+
+// // components/screens/HomeScreen.js
+// import React, { useEffect, useState } from 'react';
+// import { View, Text, StyleSheet, Button } from 'react-native';
+// import { onAuthStateChanged, signOut } from 'firebase/auth';
+// import { doc, getDoc } from 'firebase/firestore';
+// import { auth, db } from '../../firebase';
+
+// export default function HomeScreen() {
+//   const [userInfo, setUserInfo] = useState(null);
+//   const [role, setRole]         = useState(null);    // 'customer' | 'center' | 'unknown' | null
+//   const [profile, setProfile]   = useState(null);    // what we display
+
+//   useEffect(() => {
+//     const unsub = onAuthStateChanged(auth, async (u) => {
+//       if (!u) {
+//         console.log('🚪 Signed out');
+//         setUserInfo(null);
+//         setRole(null);
+//         setProfile(null);
+//         return;
+//       }
+
+//       console.log('✅ Signed in:', u.uid, u.email);
+//       setUserInfo({ uid: u.uid, email: u.email });
+
+//       const userRef   = doc(db, 'users', u.uid);
+//       const centerRef = doc(db, 'recycleCenters', u.uid);
+
+//       // Try to read both in parallel (fastest)
+//       const [userSnap, centerSnap] = await Promise.all([
+//         getDoc(userRef),
+//         getDoc(centerRef),
+//       ]);
+
+//       if (userSnap.exists()) {
+//         const user = userSnap.data();
+//         const r = user?.role ?? 'customer';
+//         setRole(r);
+
+//         if (r === 'center') {
+//           // Prefer the center doc for display if it exists
+//           if (centerSnap.exists()) {
+//             console.log('🏢 Center profile:', centerSnap.data());
+//             setProfile(centerSnap.data());
+//           } else {
+//             console.log('⚠️ No center doc; falling back to user doc', user);
+//             setProfile(user);
+//           }
+//         } else {
+//           console.log('👤 Customer profile:', user);
+//           setProfile(user);
+//         }
+//         return;
+//       }
+
+//       // No user doc: maybe this is a console-created center
+//       if (centerSnap.exists()) {
+//         console.log('🏢 Center-only profile:', centerSnap.data());
+//         setRole('center');
+//         setProfile(centerSnap.data());
+//         return;
+//       }
+
+//       console.log('❓ No profile doc found for this UID');
+//       setRole('unknown');
+//       setProfile(null);
+//     });
+
+//     return unsub;
+//   }, []);
+
+//   return (
+//     <View style={styles.container}>
+//       <Text style={styles.title}>Home</Text>
+
+//       <Text style={styles.label}>Auth user:</Text>
+//       <Text style={styles.value}>
+//         {userInfo ? `${userInfo.email} (${userInfo.uid})` : 'not signed in'}
+//       </Text>
+
+//       <Text style={styles.label}>Detected role:</Text>
+//       <Text style={styles.value}>{role ?? '—'}</Text>
+
+//       <Text style={styles.label}>Profile document:</Text>
+//       <Text style={styles.value}>
+//         {profile ? JSON.stringify(profile, null, 2) : 'no profile loaded'}
+//       </Text>
+
+//       <Button title="Sign out" onPress={() => signOut(auth)} />
+//     </View>
+//   );
+// }
+
+// const styles = StyleSheet.create({
+//   container: { flex: 1, padding: 16, paddingTop: 48, backgroundColor: '#fff' },
+//   title: { fontSize: 22, fontWeight: '700', marginBottom: 16 },
+//   label: { marginTop: 12, fontWeight: '600' },
+//   value: { marginTop: 6, color: '#111' },
+// });
+
+
+// components/screens/HomeScreen.js
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, Button } from 'react-native';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '../../firebase';
+
+export default function HomeScreen({ navigation }) {
+  const [userInfo, setUserInfo] = useState(null);
+  const [role, setRole]         = useState(null);    // 'customer' | 'center' | 'unknown' | null
+  const [profile, setProfile]   = useState(null);    // what we display
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      if (!u) {
+        console.log('🚪 Signed out');
+        setUserInfo(null);
+        setRole(null);
+        setProfile(null);
+        return;
+      }
+
+      console.log('✅ Signed in:', u.uid, u.email);
+      setUserInfo({ uid: u.uid, email: u.email });
+
+      const userRef   = doc(db, 'users', u.uid);
+      const centerRef = doc(db, 'recycleCenters', u.uid);
+
+      const [userSnap, centerSnap] = await Promise.all([
+        getDoc(userRef),
+        getDoc(centerRef),
+      ]);
+
+      if (userSnap.exists()) {
+        const user = userSnap.data();
+        const r = user?.role ?? 'customer';
+        setRole(r);
+
+        if (r === 'center') {
+          if (centerSnap.exists()) {
+            console.log('🏢 Center profile:', centerSnap.data());
+            setProfile(centerSnap.data());
+          } else {
+            console.log('⚠️ No center doc; falling back to user doc', user);
+            setProfile(user);
+          }
+        } else {
+          console.log('👤 Customer profile:', user);
+          setProfile(user);
+        }
+        return;
+      }
+
+      if (centerSnap.exists()) {
+        console.log('🏢 Center-only profile:', centerSnap.data());
+        setRole('center');
+        setProfile(centerSnap.data());
+        return;
+      }
+
+      console.log('❓ No profile doc found for this UID');
+      setRole('unknown');
+      setProfile(null);
+    });
+
+    return unsub;
+  }, []);
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#2D5016" />
+      <Text style={styles.title}>Home</Text>
 
-      {/* Header decor to match recycling theme */}
-      <View style={styles.headerDecor}>
-        <View style={styles.hCircleLeft} />
-        <View style={styles.hCircleRight} />
-        <View style={styles.headerTopRow}>
-          <View style={styles.bellDot}>
-            <Text style={styles.bellIcon}>🔔</Text>
-          </View>
-          <View style={styles.userPill}>
-            <Text style={styles.pillHi}>Hi, Yenula</Text>
-            <Text style={styles.pillEmail}>yenula123@gmail.com</Text>
-          </View>
-          <View style={styles.gearCircle}>
-            <Text style={styles.gearIcon}>⚙️</Text>
-          </View>
-        </View>
+      <Text style={styles.label}>Auth user:</Text>
+      <Text style={styles.value}>
+        {userInfo ? `${userInfo.email} (${userInfo.uid})` : 'not signed in'}
+      </Text>
 
-        {/* Floating Impact card */}
-        <View style={styles.impactCard}>
-          <Text style={styles.impactLabel}>Your GreenLoop Score</Text>
-          <Text style={styles.impactScore}>1,247</Text>
-          <View style={styles.weeklyProgress}>
-            <Text style={styles.progressIcon}>♻️</Text>
-            <Text style={styles.weeklyText}>+185 this week</Text>
-          </View>
-          <Text style={styles.factTitle}>Recycling Fact of the Day</Text>
-          <Text style={styles.factText}>
-            Recycling one aluminum can saves enough energy to power a TV for 3 hours! Keep up the great work.
-          </Text>
-        </View>
+      <Text style={styles.label}>Detected role:</Text>
+      <Text style={styles.value}>{role ?? '—'}</Text>
+
+      <Text style={styles.label}>Profile document:</Text>
+      <Text style={styles.value}>
+        {profile ? JSON.stringify(profile, null, 2) : 'no profile loaded'}
+      </Text>
+
+      {/* ➜ New button to open your Recycle Form */}
+      <View style={{ marginTop: 20 }}>
+        <Button
+          title="Open Recycle Form"
+          onPress={() => navigation.navigate('RecycleFormScreen')}
+        />
       </View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Impact Score Card */}
-        <View style={styles.impactCard}>
-          <Text style={styles.impactLabel}>Your GreenLoop Score</Text>
-          <Text style={styles.impactScore}>1,247</Text>
-          <View style={styles.weeklyProgress}>
-            <Text style={styles.progressIcon}>♻️</Text>
-            <Text style={styles.weeklyText}>+185 this week</Text>
-          </View>
-          <Text style={styles.factTitle}>Recycling Fact of the Day</Text>
-          <Text style={styles.factText}>
-            Recycling one aluminum can saves enough energy to power a TV for 3 hours! Keep up the great work.
-          </Text>
-        </View>
-
-        {/* Recycle Guide */}
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionIcon}>
-              <Text style={styles.sectionIconText}>📖</Text>
-            </View>
-            <View style={styles.sectionInfo}>
-              <Text style={styles.sectionTitle}>Recycle Guide</Text>
-              <Text style={styles.sectionSubtitle}>Learn what, where & how to recycle</Text>
-              <Text style={styles.sectionStats}>23 materials mastered</Text>
-            </View>
-            <Text style={styles.chevron}>›</Text>
-          </View>
-        </View>
-
-        {/* Eco Habits Tracker */}
-        <View style={styles.habitsCard}>
-          <View style={styles.habitsHeader}>
-            <View style={styles.habitsIcon}>
-              <Text style={styles.habitsIconText}>✓</Text>
-            </View>
-            <View style={styles.habitsInfo}>
-              <Text style={styles.habitsTitle}>Green Habits Tracker</Text>
-              <Text style={styles.habitsSubtitle}>Build sustainable daily routines</Text>
-              <View style={styles.habitsStats}>
-                <Text style={styles.habitsStatsText}>{completedCount}/{totalCount} habits active</Text>
-              </View>
-            </View>
-            <Text style={styles.chevronWhite}>›</Text>
-          </View>
-        </View>
-
-        {/* Item Exchange */}
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionIcon}>
-              <Text style={styles.sectionIconText}>🔄</Text>
-            </View>
-            <View style={styles.sectionInfo}>
-              <Text style={styles.sectionTitle}>Item Exchange</Text>
-              <Text style={styles.sectionSubtitle}>Trade, sell & give away items</Text>
-              <Text style={styles.sectionStats}>8 items available nearby</Text>
-            </View>
-            <Text style={styles.chevron}>›</Text>
-          </View>
-        </View>
-
-        {/* Pickup Scheduler */}
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionIcon}>
-              <Text style={styles.sectionIconText}>🚛</Text>
-            </View>
-            <View style={styles.sectionInfo}>
-              <Text style={styles.sectionTitle}>Pickup Scheduler</Text>
-              <Text style={styles.sectionSubtitle}>Schedule recycling & donation pickups</Text>
-              <Text style={styles.sectionStats}>Next pickup: Tomorrow 2 PM</Text>
-            </View>
-            <Text style={styles.chevron}>›</Text>
-          </View>
-        </View>
-
-        {/* DIY Upcycling */}
-        <View style={styles.sectionCard}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionIcon}>
-              <Text style={styles.sectionIconText}>🔨</Text>
-            </View>
-            <View style={styles.sectionInfo}>
-              <Text style={styles.sectionTitle}>DIY Upcycling</Text>
-              <Text style={styles.sectionSubtitle}>Creative projects from waste</Text>
-              <Text style={styles.sectionStats}>15 projects completed</Text>
-            </View>
-            <Text style={styles.chevron}>›</Text>
-          </View>
-        </View>
-
-        <View style={styles.bottomSpacer} />
-      </ScrollView>
-
+      <View style={{ marginTop: 12 }}>
+        <Button title="Sign out" onPress={() => signOut(auth)} />
+      </View>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  headerDecor: {
-    backgroundColor: '#2D5016',
-    paddingTop: 56,
-    paddingBottom: 36,
-    paddingHorizontal: 20,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    overflow: 'hidden',
-  },
-  hCircleLeft: {
-    position: 'absolute',
-    top: -40,
-    left: -30,
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: '#4A7C23',
-  },
-  hCircleRight: {
-    position: 'absolute',
-    top: -60,
-    right: -60,
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: '#65A30D',
-  },
-  headerTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  bellDot: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  bellIcon: { fontSize: 16, color: '#FFFFFF' },
-  userPill: {
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 18,
-    alignItems: 'center',
-  },
-  pillHi: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
-  pillEmail: { color: '#E5E7EB', fontSize: 10 },
-  gearCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  gearIcon: { fontSize: 16, color: '#FFFFFF' },
-  content: {
-    flex: 1,
-    paddingHorizontal: 0,
-  },
-  impactCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 18,
-    marginTop: 24,
-    marginHorizontal: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-  impactLabel: {
-    color: '#9CA3AF',
-    fontSize: 14,
-    marginBottom: 8,
-  },
-  impactScore: {
-    fontSize: 40,
-    fontWeight: 'bold',
-    color: '#1F2937',
-    marginBottom: 12,
-  },
-  weeklyProgress: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  progressIcon: {
-    fontSize: 16,
-    marginRight: 8,
-  },
-  weeklyText: {
-    color: '#22C55E',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  factTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1F2937',
-    marginBottom: 8,
-  },
-  factText: {
-    color: '#6B7280',
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  sectionCard: {
-    backgroundColor: '#FFFFFF',
-    marginHorizontal: 20,
-    marginBottom: 12,
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  sectionIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#F3F4F6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  sectionIconText: {
-    fontSize: 20,
-    color: '#6B7280',
-  },
-  sectionInfo: {
-    flex: 1,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 4,
-  },
-  sectionSubtitle: {
-    fontSize: 14,
-    color: '#6B7280',
-    marginBottom: 8,
-  },
-  sectionStats: {
-    fontSize: 12,
-    color: '#9CA3AF',
-  },
-  chevron: {
-    fontSize: 24,
-    color: '#D1D5DB',
-  },
-  habitsCard: {
-    backgroundColor: '#16A34A',
-    marginHorizontal: 20,
-    marginBottom: 12,
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  habitsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  habitsIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 16,
-  },
-  habitsIconText: {
-    fontSize: 20,
-    color: '#FFFFFF',
-  },
-  habitsInfo: {
-    flex: 1,
-  },
-  habitsTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
-    marginBottom: 4,
-  },
-  habitsSubtitle: {
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.8)',
-    marginBottom: 8,
-  },
-  habitsStats: {
-    backgroundColor: 'rgba(255,255,255,0.25)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-    alignSelf: 'flex-start',
-  },
-  habitsStatsText: {
-    fontSize: 12,
-    color: '#FFFFFF',
-    fontWeight: '500',
-  },
-  chevronWhite: {
-    fontSize: 24,
-    color: 'rgba(255,255,255,0.6)',
-  },
-  bottomSpacer: {
-    height: 100,
-  },
+  container: { flex: 1, padding: 16, paddingTop: 48, backgroundColor: '#fff' },
+  title: { fontSize: 22, fontWeight: '700', marginBottom: 16 },
+  label: { marginTop: 12, fontWeight: '600' },
+  value: { marginTop: 6, color: '#111' },
 });
-
-export default HomeScreen;

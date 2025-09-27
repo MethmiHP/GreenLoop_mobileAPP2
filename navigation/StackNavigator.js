@@ -13,6 +13,10 @@ import LoginScreen from '../components/screens/LoginScreen';
 import SignupScreen from '../components/screens/SignupScreen';
 import HomeScreen from '../components/screens/HomeScreen';
 import TabNavigator from './TabNavigator';
+import RecycleFormScreen from '../components/screens/RecycleFormScreen';
+import SubmissionSummaryScreen from '../components/screens/SubmissionSummaryScreen';
+import CentersListScreen from '../components/screens/CentersListScreen';
+import ChatbotScreen from '../components/screens/ChatbotScreen';
 
 const Stack = createStackNavigator();
 
@@ -60,8 +64,18 @@ const StackNavigator = () => {
         <Stack.Screen name="SignupScreen" component={SignupScreen} />
         <Stack.Screen name="HomeScreen" component={HomeScreen} />
         <Stack.Screen name="MainTabs" component={TabNavigator} />
+        <Stack.Screen
+  name="RecycleFormScreen"
+  component={RecycleFormScreen}
+  options={{ headerShown: false }} // or your desired options
+/>
+<Stack.Screen name="SubmissionSummaryScreen" component={SubmissionSummaryScreen} options={{ headerShown: false }} />
+<Stack.Screen name="CentersListScreen" component={CentersListScreen} />
+<Stack.Screen name="ChatbotScreen" component={ChatbotScreen} options={{ headerShown: false }} />
       </Stack.Navigator>
     </NavigationContainer>
+
+
   );
 };
 
