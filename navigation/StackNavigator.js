@@ -17,6 +17,7 @@ import RecycleFormScreen from '../components/screens/RecycleFormScreen';
 import SubmissionSummaryScreen from '../components/screens/SubmissionSummaryScreen';
 import CentersListScreen from '../components/screens/CentersListScreen';
 import ChatbotScreen from '../components/screens/ChatbotScreen';
+import RecycleCentersScreen from '../components/screens/RecycleCentersScreen';
 
 const Stack = createStackNavigator();
 
@@ -72,6 +73,11 @@ const StackNavigator = () => {
 <Stack.Screen name="SubmissionSummaryScreen" component={SubmissionSummaryScreen} options={{ headerShown: false }} />
 <Stack.Screen name="CentersListScreen" component={CentersListScreen} />
 <Stack.Screen name="ChatbotScreen" component={ChatbotScreen} options={{ headerShown: false }} />
+<Stack.Screen
+  name="RecycleCentersScreen"
+  component={require('../components/screens/RecycleCentersScreen').default}
+  options={{ headerShown: false }}
+/>
       </Stack.Navigator>
     </NavigationContainer>
 
