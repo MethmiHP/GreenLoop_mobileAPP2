@@ -1157,10 +1157,11 @@ export default function HomeScreen({ navigation }) {
       await signOut(auth);
       setMenuOpen(false);
       // Reset the nav stack so the user can’t go "Back" into the app
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'LoginScreen' }],
-      });
+      // navigation.reset({
+      //   index: 0,
+      //   routes: [{ name: 'LoginScreen' }],
+      // });
+      navigation.reset({ index: 0, routes: [{ name: 'LaunchScreen' }] });
     } catch (e) {
       Alert.alert('Error', e?.message || 'Failed to log out. Please try again.');
     }
