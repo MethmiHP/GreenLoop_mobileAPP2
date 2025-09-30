@@ -437,6 +437,13 @@ import CentersListScreen from '../components/screens/CentersListScreen';
 import ChatbotScreen from '../components/screens/ChatbotScreen';
 import RecycleCentersScreen from '../components/screens/RecycleCentersScreen';
 
+import EventsListScreen from '../components/screens/Events/EventsListScreen';
+import EventDetailScreen from '../components/screens/Events/EventDetailScreen';
+import AddEventScreen from '../components/screens/Events/AddEventScreen';
+import ManageEventsScreen from '../components/screens/ManageEventsScreen';
+
+
+
 const Stack = createStackNavigator();
 
 /**
@@ -492,6 +499,22 @@ export default function StackNavigator() {
           name="RecycleCentersScreen"
           component={RecycleCentersScreen}
           options={{ headerShown: false }}
+        />
+        <Stack.Screen 
+          name="ManageEventsScreen" 
+          component={ManageEventsScreen} 
+        />
+        <Stack.Screen
+          name="EventsListScreen"
+          component={EventsListScreen}
+        />
+        <Stack.Screen 
+          name="EventDetailScreen" 
+          component={EventDetailScreen} 
+        />
+        <Stack.Screen
+           name="AddEventScreen" 
+           component={AddEventScreen} 
         />
       </Stack.Navigator>
     </NavigationContainer>

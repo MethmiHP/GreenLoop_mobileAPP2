@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
 
 const { width } = Dimensions.get('window');
@@ -31,6 +31,9 @@ export default function HomeScreen({ navigation }) {
   const [role, setRole] = useState(null);      // 'customer' | 'center' | 'unknown' | null
   const [profile, setProfile] = useState(null); // profile doc
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // events preview
+  const [eventsPreview, setEventsPreview] = useState([]);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (u) => {
@@ -73,16 +76,21 @@ export default function HomeScreen({ navigation }) {
     return unsub;
   }, []);
 
+  // ===== EVENTS PREVIEW =====
+  useEffect(() => {
+    const q = query(collection(db, 'events'), orderBy('createdAt', 'desc'), limit(4));
+    const unsub = onSnapshot(q, (snap) => {
+      const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      setEventsPreview(items);
+    });
+    return () => unsub();
+  }, []);
+
   // ===== LOG OUT HANDLER =====
   const handleLogout = async () => {
     try {
       await signOut(auth);
       setMenuOpen(false);
-      // Reset the nav stack so the user can’t go "Back" into the app
-      // navigation.reset({
-      //   index: 0,
-      //   routes: [{ name: 'LoginScreen' }],
-      // });
       navigation.reset({ index: 0, routes: [{ name: 'LaunchScreen' }] });
     } catch (e) {
       Alert.alert('Error', e?.message || 'Failed to log out. Please try again.');
@@ -103,7 +111,7 @@ export default function HomeScreen({ navigation }) {
   const goCenters = () => navigation.navigate('RecycleCentersScreen');
   const goChatbot = () => navigation.navigate('ChatbotScreen');
   const goProfile = () => navigation.navigate('ProfileScreen');
-  const goEvents  = () => navigation.navigate('EventsScreen');
+  const goEventsList = () => navigation.navigate('EventsListScreen');
   const notReady  = (label) => Alert.alert('Coming soon', `${label} isn’t wired yet.`);
 
   const MenuItem = ({ label, icon, onPress }) => (
@@ -115,7 +123,7 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.safeRoot, { paddingTop: 0 }]} edges={['top', 'left', 'right']}>
-      {/* Header lives inside the safe area; no more overlap with the notch */}
+      {/* Header */}
       <View style={[styles.header, { paddingTop: 8 }]}>
         <TouchableOpacity style={styles.circleBtn} onPress={() => setMenuOpen(true)} hitSlop={HIT}>
           <Text style={styles.iconTxt}>≡</Text>
@@ -177,7 +185,7 @@ export default function HomeScreen({ navigation }) {
         {/* Events */}
         <View style={[styles.sectionRow, { marginTop: 12 }]}>
           <Text style={styles.sectionTitle}>Events</Text>
-          <TouchableOpacity onPress={() => notReady('Events')} hitSlop={HIT}>
+          <TouchableOpacity onPress={goEventsList} hitSlop={HIT}>
             <Text style={styles.sectionLink}>View all</Text>
           </TouchableOpacity>
         </View>
@@ -187,12 +195,25 @@ export default function HomeScreen({ navigation }) {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingHorizontal: 16 }}
         >
-          <EventCard title="Recycle Day" onPress={goEvents} />
-          <View style={{ width: 12 }} />
-          <EventCard title="Zero-waste" onPress={goEvents} />
+          {eventsPreview.length === 0 ? (
+            <>
+              <EventCard title="Recycle Day" onPress={goEventsList} />
+              <View style={{ width: 12 }} />
+              <EventCard title="Zero-waste" onPress={goEventsList} />
+            </>
+          ) : (
+            eventsPreview.map((ev) => (
+              <View key={ev.id} style={{ marginRight: 12 }}>
+                <EventCard
+                  title={ev.title}
+                  onPress={() => navigation.navigate('EventDetailScreen', { event: ev })}
+                />
+              </View>
+            ))
+          )}
         </ScrollView>
 
-        {/* Debug (keep your original info) */}
+        {/* Debug */}
         <View style={[styles.card, { marginTop: 14 }]}>
           <Text style={styles.debugTitle}>DEBUG · Session</Text>
           <Text style={styles.debugLine}>
@@ -207,7 +228,7 @@ export default function HomeScreen({ navigation }) {
         </View>
       </ScrollView>
 
-      {/* Side Menu (offset by safe-area top) */}
+      {/* Side Menu */}
       {menuOpen && (
         <View style={styles.menuOverlay}>
           <TouchableOpacity style={{ flex: 1 }} onPress={() => setMenuOpen(false)} />
@@ -221,10 +242,21 @@ export default function HomeScreen({ navigation }) {
             <MenuItem label="Recycle Form"    icon="🧾" onPress={openRecycleForm} />
             <MenuItem label="Recycle Centers" icon="🏢" onPress={goCenters} />
             <MenuItem label="AI Reuse Ideas"  icon="🤖" onPress={goChatbot} />
-            <MenuItem label="Events"          icon="📅" onPress={goEvents} />
+            <MenuItem label="Events"          icon="📅" onPress={goEventsList} />
+
+            {role === 'center' && (
+              <MenuItem
+                label="Manage Events"
+                icon="🛠️"
+                onPress={() => {
+                  setMenuOpen(false);
+                  navigation.navigate('ManageEventsScreen');
+                }}
+              />
+            )}
+
             <View style={{ height: 12 }} />
-            {/* UPDATED: Log Out goes through handleLogout */}
-            <MenuItem label="Log Out"         icon="↩️" onPress={handleLogout} />
+            <MenuItem label="Log Out" icon="↩️" onPress={handleLogout} />
           </View>
         </View>
       )}
