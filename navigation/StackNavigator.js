@@ -442,7 +442,8 @@ import EventDetailScreen from '../components/screens/Events/EventDetailScreen';
 import AddEventScreen from '../components/screens/Events/AddEventScreen';
 import ManageEventsScreen from '../components/screens/ManageEventsScreen';
 
-
+import ForgotPasswordScreen from '../components/screens/ForgotPasswordScreen';
+import ProfileScreen from '../components/screens/ProfileScreen';
 
 const Stack = createStackNavigator();
 
@@ -470,6 +471,7 @@ export default function StackNavigator() {
         {/* Auth */}
         <Stack.Screen name="LoginScreen" component={LoginScreen} />
         <Stack.Screen name="SignupScreen" component={SignupScreen} />
+      
 
         {/* Customer app */}
         <Stack.Screen name="MainTabs" component={TabNavigator} />
@@ -489,6 +491,9 @@ export default function StackNavigator() {
           component={SubmissionSummaryScreen}
           options={{ headerShown: false }}
         />
+        <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
+        <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />
+        
         <Stack.Screen name="CentersListScreen" component={CentersListScreen} />
         <Stack.Screen
           name="ChatbotScreen"

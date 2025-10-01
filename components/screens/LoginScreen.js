@@ -117,7 +117,7 @@ export default function LoginScreen({ navigation }) {
               secureTextEntry
             />
 
-            <TouchableOpacity style={{ alignSelf: 'flex-end' }} onPress={handleForgot}>
+            <TouchableOpacity style={{ alignSelf: 'flex-end' }} onPress={() => navigation.navigate('ForgotPasswordScreen')}>
               <Text style={styles.linkSub}>Forgot Password?</Text>
             </TouchableOpacity>
 

@@ -1,282 +1,203 @@
-import React from 'react';
+
+// components/screens/ProfileScreen.js
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Dimensions,
-  StatusBar,
+  View, Text, TextInput, TouchableOpacity, StyleSheet,
+  ActivityIndicator, Alert, ScrollView, StatusBar,
+  KeyboardAvoidingView, Platform, SafeAreaView
 } from 'react-native';
+import { auth, db } from '../../firebase';
+import { doc, getDoc, updateDoc } from 'firebase/firestore';
+import { updateProfile } from 'firebase/auth';
 
-const { width } = Dimensions.get('window');
+export default function ProfileScreen({ navigation }) {
+  const uid = auth.currentUser?.uid;
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [role, setRole] = useState('customer'); // or 'center'
+  const [form, setForm] = useState({
+    displayName: '',
+    firstName: '',
+    lastName: '',
+    phone: '',
+    address: '',
+    photoURL: '',
+    // center fields
+    centerName: '',
+    centerPhone: '',
+    centerAddress: '',
+    centerCity: '',
+    centerDistrict: '',
+  });
 
-const ProfileScreen = () => {
-  const achievements = [
-    { id: 1, name: 'Sea Turtle Saver', icon: '🐢' },
-    { id: 2, name: 'Ocean Guardian', icon: '🛡️' },
-    { id: 3, name: 'Beach Warrior', icon: '🏄' },
-    { id: 4, name: 'Wave Maker', icon: '🌊' },
-    { id: 5, name: 'Eco Champion', icon: '🏆' },
-  ];
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      if (!uid) {
+        Alert.alert('Error', 'No authenticated user found.');
+        navigation.goBack();
+        return;
+      }
+      try {
+        const userRef = doc(db, 'users', uid);
+        const centerRef = doc(db, 'recycleCenters', uid);
+        const [userSnap, centerSnap] = await Promise.all([getDoc(userRef), getDoc(centerRef)]);
+        if (centerSnap.exists()) {
+          const d = centerSnap.data();
+          setRole('center');
+          setForm((p) => ({
+            ...p,
+            displayName: d.name || '',
+            centerName: d.name || '',
+            centerPhone: d.contactNumber || '',
+            centerAddress: d.address || '',
+            centerCity: d.location?.city || '',
+            centerDistrict: d.location?.district || '',
+            photoURL: d.photoURL || '',
+          }));
+        } else if (userSnap.exists()) {
+          const d = userSnap.data();
+          setRole('customer');
+          setForm((p) => ({
+            ...p,
+            displayName: d.displayName || '',
+            firstName: d.firstName || '',
+            lastName: d.lastName || '',
+            phone: d.phone || '',
+            address: d.address || '',
+            photoURL: d.photoURL || '',
+          }));
+        } else {
+          // fallback to auth profile
+          const a = auth.currentUser;
+          setForm((p) => ({ ...p, displayName: a?.displayName || '', photoURL: a?.photoURL || '' }));
+        }
+      } catch (e) {
+        Alert.alert('Error', e?.message || 'Could not load profile.');
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+    load();
+    return () => (mounted = false);
+  }, [uid]);
+
+  const setField = (k, v) => setForm((s) => ({ ...s, [k]: v }));
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      if (!uid) throw new Error('No user');
+      if (role === 'center') {
+        const centerRef = doc(db, 'recycleCenters', uid);
+        await updateDoc(centerRef, {
+          name: form.centerName,
+          contactNumber: form.centerPhone,
+          address: form.centerAddress,
+          location: { city: form.centerCity || '', district: form.centerDistrict || '' },
+          photoURL: form.photoURL || '',
+        });
+        await updateProfile(auth.currentUser, { displayName: form.centerName, photoURL: form.photoURL || null });
+      } else {
+        const userRef = doc(db, 'users', uid);
+        await updateDoc(userRef, {
+          displayName: form.displayName,
+          firstName: form.firstName,
+          lastName: form.lastName,
+          phone: form.phone,
+          address: form.address,
+          photoURL: form.photoURL || '',
+        });
+        await updateProfile(auth.currentUser, { displayName: form.displayName, photoURL: form.photoURL || null });
+      }
+      Alert.alert('Saved', 'Profile updated successfully.');
+      navigation.goBack();
+    } catch (e) {
+      Alert.alert('Error', e?.message || 'Could not save profile.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <View style={styles.loading}><ActivityIndicator /></View>;
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#171836" />
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#0b1d12' }}>
+        <ScrollView
+          style={styles.root}
+          contentContainerStyle={{ padding: 20 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          <StatusBar barStyle="light-content" backgroundColor="#0b1d12" />
+          <View style={styles.card}>
+            <Text style={styles.title}>Edit Profile</Text>
 
-      {/* Decorative header matching screenshot */}
-      <View style={styles.headerDecor}>
-        <View style={styles.bgCircleLeft} />
-        <View style={styles.bgCircleRight} />
+            {role === 'center' ? (
+              <>
+                <TextInput style={styles.input} placeholder="Center name" value={form.centerName} onChangeText={(t) => setField('centerName', t)} placeholderTextColor="rgba(255,255,255,0.5)" />
+                <TextInput style={styles.input} placeholder="Phone" value={form.centerPhone} onChangeText={(t) => setField('centerPhone', t)} keyboardType="phone-pad" placeholderTextColor="rgba(255,255,255,0.5)" />
+                <TextInput style={styles.input} placeholder="City" value={form.centerCity} onChangeText={(t) => setField('centerCity', t)} placeholderTextColor="rgba(255,255,255,0.5)" />
+                <TextInput style={styles.input} placeholder="District" value={form.centerDistrict} onChangeText={(t) => setField('centerDistrict', t)} placeholderTextColor="rgba(255,255,255,0.5)" />
+                <TextInput style={styles.input} placeholder="Address" value={form.centerAddress} onChangeText={(t) => setField('centerAddress', t)} placeholderTextColor="rgba(255,255,255,0.5)" />
+              </>
+            ) : (
+              <>
+                <TextInput style={styles.input} placeholder="Display name" value={form.displayName} onChangeText={(t) => setField('displayName', t)} placeholderTextColor="rgba(255,255,255,0.5)" />
+                <TextInput style={styles.input} placeholder="First name" value={form.firstName} onChangeText={(t) => setField('firstName', t)} placeholderTextColor="rgba(255,255,255,0.5)" />
+                <TextInput style={styles.input} placeholder="Last name" value={form.lastName} onChangeText={(t) => setField('lastName', t)} placeholderTextColor="rgba(255,255,255,0.5)" />
+                <TextInput style={styles.input} placeholder="Phone" value={form.phone} onChangeText={(t) => setField('phone', t)} keyboardType="phone-pad" placeholderTextColor="rgba(255,255,255,0.5)" />
+                <TextInput style={styles.input} placeholder="Address" value={form.address} onChangeText={(t) => setField('address', t)} placeholderTextColor="rgba(255,255,255,0.5)" />
+              </>
+            )}
 
-        <TouchableOpacity style={styles.topSettingsButton}>
-          <Text style={styles.settingsIcon}>⚙️</Text>
-        </TouchableOpacity>
+            <TextInput style={styles.input} placeholder="Photo URL (optional)" value={form.photoURL} onChangeText={(t) => setField('photoURL', t)} autoCapitalize="none" placeholderTextColor="rgba(255,255,255,0.5)" />
 
-        <View style={styles.profileSectionDecor}>
-          <View style={styles.avatarContainer}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>👤</Text>
-            </View>
-            <View style={styles.editDot}>
-              <Text style={styles.editDotIcon}>●</Text>
-            </View>
+            <TouchableOpacity style={styles.btn} onPress={handleSave} disabled={saving}>
+              {saving ? <ActivityIndicator color="#0b1d12" /> : <Text style={styles.btnText}>Save</Text>}
+            </TouchableOpacity>
           </View>
-          <Text style={styles.userNameDecor}>Andrew Garfield</Text>
-          <Text style={styles.userLevelDecor}>Level 7 | Eco Warrior</Text>
-        </View>
-      </View>
-
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Stats Grid */}
-        <View style={styles.statsGrid}>
-          <View style={[styles.statCard, styles.cardLight]}>
-            <Text style={[styles.statNumber, styles.textDark]}>25</Text>
-            <Text style={[styles.statLabel, styles.textSubtleDark]}>Bottles Saved</Text>
-          </View>
-          <View style={[styles.statCard, styles.cardDark]}> 
-            <Text style={[styles.statNumber, styles.textLight]}>12</Text>
-            <Text style={[styles.statLabel, styles.textLight]}>Plastic Avoided(Kg)</Text>
-          </View>
-          <View style={[styles.statCard, styles.cardPurple]}> 
-            <Text style={[styles.statNumber, styles.textLight]}>3</Text>
-            <Text style={[styles.statLabel, styles.textLight]}>Events Joined</Text>
-          </View>
-          <View style={[styles.statCard, styles.cardLight]}> 
-            <Text style={[styles.statNumber, styles.textDark]}>847</Text>
-            <Text style={[styles.statLabel, styles.textSubtleDark]}>Impact Score</Text>
-          </View>
-        </View>
-
-        {/* Achievements Section */}
-        <View style={styles.achievementsSection}>
-          <Text style={styles.sectionTitle}>Achievement <Text style={styles.sectionTitleAccent}>Badges</Text></Text>
-          <View style={styles.achievementsCard}>
-            <View style={styles.achievementsGrid}>
-              {achievements.map((achievement) => (
-                <View key={achievement.id} style={styles.achievementBadge}>
-                  <Text style={styles.achievementIcon}>{achievement.icon}</Text>
-                  <Text style={styles.achievementName}>{achievement.name}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        </View>
-      </ScrollView>
-
-    </View>
+        </ScrollView>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  headerDecor: {
-    backgroundColor: '#171836',
-    paddingTop: 48,
-    paddingBottom: 40,
-    paddingHorizontal: 20,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
-    overflow: 'hidden',
-  },
-  headerBackground: {},
-  bgCircleLeft: {
-    position: 'absolute',
-    top: -60,
-    left: -40,
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: '#2A2D86',
-    opacity: 0.9,
-  },
-  bgCircleRight: {
-    position: 'absolute',
-    top: -40,
-    right: -60,
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: '#6F52ED',
-    opacity: 0.9,
-  },
-  topSettingsButton: {
-    position: 'absolute',
-    right: 20,
-    top: 52,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  profileSectionDecor: {
-    alignItems: 'center',
-    marginTop: 30,
-  },
-  avatarContainer: {
-    position: 'relative',
-    marginBottom: 16,
-  },
-  avatar: {
-    width: 80,
-    height: 80,
-    backgroundColor: '#8B5CF6',
-    borderRadius: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: {
-    fontSize: 32,
-    color: '#FFFFFF',
-  },
-  editDot: {
-    position: 'absolute',
-    right: -2,
-    top: -2,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: '#FFFFFF',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  editDotIcon: {
-    fontSize: 10,
-    color: '#6B7280',
-  },
-  userNameDecor: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginBottom: 4,
-  },
-  userLevelDecor: {
-    fontSize: 12,
-    color: '#D1D5DB',
-  },
-  settingsIcon: {
-    fontSize: 20,
-    color: '#FFFFFF',
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 20,
-  },
-  statsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    marginTop: 20,
-    marginBottom: 30,
-  },
-  statCard: {
-    width: (width - 60) / 2,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    alignItems: 'center',
+  root: { flex: 1, backgroundColor: '#0b1d12' },
+  card: {
+    backgroundColor: '#102a19',
+    borderRadius: 14,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  cardLight: {
-    backgroundColor: '#FFFFFF',
-  },
-  cardDark: {
-    backgroundColor: '#111827',
-  },
-  cardPurple: {
-    backgroundColor: '#5B5CF6',
-  },
-  statNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 4,
-  },
-  textLight: { color: '#FFFFFF' },
-  textDark: { color: '#111827' },
-  textSubtleDark: { color: '#6B7280' },
-  statLabel: {
-    fontSize: 12,
-    textAlign: 'center',
-  },
-  achievementsSection: {
-    marginBottom: 30,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#1F2937',
-    marginBottom: 20,
-  },
-  sectionTitleAccent: {
-    color: '#5B5CF6',
-  },
-  achievementsCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
     shadowRadius: 6,
-    elevation: 2,
+    elevation: 6,
   },
-  achievementsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
+  title: { color: '#eaf7de', fontWeight: '900', fontSize: 18, marginBottom: 10 },
+  input: {
+    height: 48,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    color: '#eef7e8',
+    marginTop: 8,
   },
-  achievementBadge: {
-    width: (width - 80) / 2,
-    backgroundColor: '#FFFFFF',
+  btn: {
+    height: 48,
     borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
+    backgroundColor: '#92c21a',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    justifyContent: 'center',
+    marginTop: 14,
   },
-  achievementIcon: {
-    fontSize: 32,
-    marginBottom: 8,
-  },
-  achievementName: {
-    fontSize: 12,
-    color: '#6B7280',
-    textAlign: 'center',
-    fontWeight: '500',
-  },
+  btnText: { color: '#0b1d12', fontWeight: '900' },
+  loading: { flex: 1, justifyContent: 'center', alignItems: 'center' }
 });
 
-export default ProfileScreen;
