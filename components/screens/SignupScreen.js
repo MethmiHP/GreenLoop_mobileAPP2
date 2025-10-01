@@ -92,7 +92,9 @@ export default function SignupScreen({ navigation }) {
         status: 'active',
         createdAt: serverTimestamp(),
       };
-      await setDoc(doc(db, 'users', cred.user.uid), userDoc);
+      // await setDoc(doc(db, 'users', cred.user.uid), userDoc);
+      await setDoc(doc(db, 'users', cred.user.uid), userDoc, { merge: true });
+
 
       // 3) recycleCenters/{uid} for centers
       if (role === 'center') {
@@ -367,3 +369,7 @@ const styles = StyleSheet.create({
   loginRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 18 },
   linkStrong: { color: '#eaf7de', fontWeight: '900' },
 });
+
+
+
+

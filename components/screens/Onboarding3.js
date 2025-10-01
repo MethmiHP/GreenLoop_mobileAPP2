@@ -21,10 +21,7 @@ const Onboarding3 = ({ navigation }) => {
           if (userSnap.exists()) role = userSnap.data()?.role || 'customer';
         }
       } catch {}
-      navigation.reset({
-        index: 0,
-        routes: [{ name: role === 'center' ? 'CenterTabs' : 'MainTabs' }],
-      });
+      navigation.reset({ index: 0, routes: [{ name: 'HomeScreen' }] });
       return;
     }
 

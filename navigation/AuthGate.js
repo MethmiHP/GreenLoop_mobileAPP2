@@ -14,8 +14,22 @@ export default function AuthGate() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async u => {
       if (!u) return setState({ loading: false, user: null, role: null });
-      const snap = await getDoc(doc(db, 'users', u.uid));
-      setState({ loading: false, user: u, role: snap.exists() ? snap.data().role : 'customer' });
+      
+      // role lookup → prefer recycleCenters doc, else users.role, default 'customer'
+      let role = 'customer';
+      try {
+        const centerSnap = await getDoc(doc(db, 'recycleCenters', u.uid));
+        if (centerSnap.exists()) {
+          role = 'center';
+        } else {
+          const userSnap = await getDoc(doc(db, 'users', u.uid));
+          if (userSnap.exists()) role = userSnap.data()?.role || 'customer';
+        }
+      } catch (e) {
+        // if role lookup fails, keep default 'customer'
+      }
+      
+      setState({ loading: false, user: u, role: role });
     });
     return unsub;
   }, []);
@@ -27,3 +41,5 @@ export default function AuthGate() {
   if (!state.user) return <StackNavigator />;                   // not logged in ⇒ onboarding/login
   return state.role === 'center' ? <CenterTabs /> : <TabNavigator />; // role-based tabs
 }
+
+

@@ -1,11 +1,13 @@
 // components/screens/SubmissionSummaryScreen.js
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
   Dimensions, StatusBar, Platform, ActivityIndicator, Alert
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { findNearbyCentersByCityDistrict } from '../../services/centers';
+import { auth, db } from '../../firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const { width } = Dimensions.get('window');
 
@@ -35,6 +37,45 @@ export default function SubmissionSummaryScreen({ route, navigation }) {
   const city         = params.city ?? '';
 
   const [loadingCenters, setLoadingCenters] = useState(false);
+  const [flash, setFlash] = useState(null);
+
+  // Function to save notification to Firebase
+  const saveNotificationToFirebase = async (notificationData) => {
+    try {
+      const uid = auth.currentUser?.uid;
+      if (!uid) return;
+
+      await addDoc(collection(db, 'notifications'), {
+        uid: uid,
+        title: notificationData.title,
+        message: notificationData.message || '',
+        type: 'recycle_form',
+        isRead: false,
+        payload: {
+          formId: formId,
+          categories: categories,
+          pointsEarned: pointsEarned,
+          district: district,
+          city: city,
+        },
+        createdAt: serverTimestamp(),
+      });
+    } catch (error) {
+      console.error('Error saving notification:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (route?.params?.flash) {
+      setFlash(route.params.flash);
+      
+      // Save notification to Firebase
+      saveNotificationToFirebase(route.params.flash);
+      
+      const t = setTimeout(() => setFlash(null), 10000);
+      return () => clearTimeout(t);
+    }
+  }, [route?.params?.flash]);
 
   const items = useMemo(() => {
     return Object.entries(categories)
@@ -46,7 +87,14 @@ export default function SubmissionSummaryScreen({ route, navigation }) {
   }, [categories]);
 
   const goHome = () => {
-    navigation.reset({ index: 0, routes: [{ name: 'MainTabs' }] });
+    navigation.reset({ index: 0, routes: [{ name: 'HomeScreen', params: {
+      addPoints: pointsEarned,
+      flash: {
+        title: 'Points added',
+        message: `+${pointsEarned.toFixed(1)} pts for your latest submission`,
+        type: 'success',
+      }
+    } }] });
   };
 
   // navigate to Chatbot with context
@@ -84,6 +132,19 @@ export default function SubmissionSummaryScreen({ route, navigation }) {
         <Text style={styles.headerTitle}>GreenLoop</Text>
         <View style={{ width: 40 }} />
       </View>
+
+      {flash && (
+        <View style={styles.flashWrap}>
+          <View style={styles.flashBadge}><Text style={{ fontSize: 14 }}>✅</Text></View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.flashTitle}>{flash.title}</Text>
+            {!!flash.message && <Text style={styles.flashMsg}>{flash.message}</Text>}
+          </View>
+          <TouchableOpacity onPress={() => setFlash(null)}>
+            <Text style={styles.flashClose}>✕</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 28 }}>
         {/* success card */}
@@ -234,4 +295,19 @@ const styles = StyleSheet.create({
     backgroundColor: GREEN_ACCENT,
   },
   doneTxt: { color: '#10270a', fontWeight: '900', letterSpacing: 0.7 },
+
+  // flash styles (match Home)
+  flashWrap: {
+    marginHorizontal: 16, marginTop: 8, marginBottom: 8,
+    padding: 12, borderRadius: 14, backgroundColor: '#113018',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    flexDirection: 'row', alignItems: 'center',
+  },
+  flashBadge: {
+    width: 32, height: 32, borderRadius: 16, backgroundColor: '#0f2010',
+    alignItems: 'center', justifyContent: 'center', marginRight: 10,
+  },
+  flashTitle: { color: '#eaf7de', fontWeight: '900' },
+  flashMsg: { color: '#cfe6b2', marginTop: 2 },
+  flashClose: { color: '#cfe6b2', fontWeight: '900', fontSize: 16, paddingHorizontal: 6 },
 });

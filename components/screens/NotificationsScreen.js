@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -10,62 +10,48 @@ import {
 } from 'react-native';
 
 const { width } = Dimensions.get('window');
+import { auth, db } from '../../firebase';
+import { collection, onSnapshot, query, where, writeBatch, doc } from 'firebase/firestore';
 
-const NotificationsScreen = () => {
+const NotificationsScreen = ({ navigation }) => {
   const [selectedTab, setSelectedTab] = useState('All');
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const tabs = ['All', 'Events', 'Habits', 'News'];
 
-  const todayNotifications = [
-    {
-      id: 1,
-      type: 'achievement',
-      icon: '🏆',
-      title: 'Achievement Unlocked!',
-      message: "You've saved 50 plastic bottles this month!",
-      time: '2 hours ago',
-      isNew: true,
-    },
-    {
-      id: 2,
-      type: 'event',
-      icon: '🧹',
-      title: 'Beach Cleanup Tomorrow!',
-      message: 'Galle Face cleanup starts at 8.00 AM',
-      time: '5 hours ago',
-      isNew: false,
-    },
-    {
-      id: 3,
-      type: 'fact',
-      icon: '🌊',
-      title: 'Ocean Fact of the Day',
-      message: "Did you know? Oceans produce 70% of Earth's oxygen!",
-      time: '12 hours ago',
-      isNew: false,
-    },
-  ];
+  // Realtime subscription to current user's notifications
+  useEffect(() => {
+    const uid = auth.currentUser?.uid || null;
+    if (!uid) { setLoading(false); return; }
+    const q = query(collection(db, 'notifications'), where('uid', '==', uid));
+    const unsub = onSnapshot(q, (snap) => {
+      const list = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => {
+          const ta = a.createdAt?.toMillis ? a.createdAt.toMillis() : a.createdAt || 0;
+          const tb = b.createdAt?.toMillis ? b.createdAt.toMillis() : b.createdAt || 0;
+          return tb - ta;
+        });
+      setItems(list);
+      setLoading(false);
+    });
+    return () => unsub();
+  }, []);
 
-  const yesterdayNotifications = [
-    {
-      id: 4,
-      type: 'community',
-      icon: '👥',
-      title: 'Community Milestone!',
-      message: 'Save the sea community reached 1,000 members!',
-      time: '1 day ago',
-      isNew: false,
-    },
-    {
-      id: 5,
-      type: 'report',
-      icon: '📊',
-      title: 'Weekly Impact Report',
-      message: 'Your actions saved 12 bottles and 3kg CO2 this week!',
-      time: '1 day ago',
-      isNew: false,
-    },
-  ];
+  // Group notifications into Today / Yesterday
+  const now = Date.now();
+  const groups = useMemo(() => {
+    const todays = [];
+    const yests = [];
+    items.forEach((n) => {
+      const ts = n.createdAt?.toMillis ? n.createdAt.toMillis() : n.createdAt || now;
+      const elapsed = now - ts;
+      const oneDay = 24 * 60 * 60 * 1000;
+      if (elapsed < oneDay) todays.push(n); else yests.push(n);
+    });
+    return { todays, yests };
+  }, [items]);
 
   const getNotificationIcon = (type) => {
     switch (type) {
@@ -74,6 +60,7 @@ const NotificationsScreen = () => {
       case 'fact': return '🌊';
       case 'community': return '👥';
       case 'report': return '📊';
+      case 'recycle_form': return '♻️';
       default: return '🔔';
     }
   };
@@ -85,23 +72,39 @@ const NotificationsScreen = () => {
       case 'fact': return '#6B7280';
       case 'community': return '#6B7280';
       case 'report': return '#10B981';
+      case 'recycle_form': return '#16a34a';
       default: return '#6B7280';
     }
+  };
+
+  const formatTime = (createdAt) => {
+    const ts = createdAt?.toMillis ? createdAt.toMillis() : createdAt;
+    if (!ts) return '';
+    const diff = Math.floor((now - ts) / 1000);
+    if (diff < 60) return `${diff}s ago`;
+    if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+    const d = new Date(ts);
+    return d.toLocaleDateString(undefined, { day: '2-digit', month: 'short' });
+  };
+
+  const markAllRead = async () => {
+    const uid = auth.currentUser?.uid || null;
+    if (!uid || items.length === 0) return;
+    const batch = writeBatch(db);
+    items.forEach((n) => {
+      if (!n.isRead) batch.update(doc(db, 'notifications', n.id), { isRead: true });
+    });
+    try { await batch.commit(); } catch {}
   };
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#171836" />
 
-      {/* Decorative header to match other screens */}
+      {/* Clean header */}
       <View style={styles.headerDecor}>
-        <View style={styles.hCircleLeft} />
-        <View style={styles.hCircleRight} />
-
         <View style={styles.headerTopRow}>
-          <View style={styles.bellDot}>
-            <Text style={styles.bellIcon}>🔔</Text>
-          </View>
           <View style={styles.userPill}>
             <Text style={styles.pillHi}>Hi, Yenula</Text>
             <Text style={styles.pillEmail}>yenula123@gmail.com</Text>
@@ -136,35 +139,47 @@ const NotificationsScreen = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Today Notifications</Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={markAllRead}>
               <Text style={styles.markAllText}>Mark all read</Text>
             </TouchableOpacity>
           </View>
           
-          {todayNotifications.map((notification) => (
+          {loading ? (
+            <Text style={{ color: '#6B7280' }}>Loading…</Text>
+          ) : groups.todays.length === 0 ? (
+            <Text style={{ color: '#6B7280' }}>No notifications yet.</Text>
+          ) : groups.todays.map((notification) => (
             <View key={notification.id} style={styles.notificationCard}>
               <View style={[styles.notificationIcon, { backgroundColor: getNotificationColor(notification.type) + '20' }]}>
-                <Text style={styles.notificationIconText}>{notification.icon}</Text>
+                <Text style={styles.notificationIconText}>{getNotificationIcon(notification.type)}</Text>
               </View>
               
               <View style={styles.notificationContent}>
                 <View style={styles.notificationHeader}>
                   <Text style={styles.notificationTitle}>{notification.title}</Text>
-                  {notification.isNew && (
+                  {!notification.isRead && (
                     <View style={styles.newBadge}>
                       <Text style={styles.newBadgeText}>New</Text>
                     </View>
                   )}
                 </View>
                 <Text style={styles.notificationMessage}>{notification.message}</Text>
-                <Text style={styles.notificationTime}>{notification.time}</Text>
+                <Text style={styles.notificationTime}>{formatTime(notification.createdAt)}</Text>
               </View>
               
               <View style={styles.notificationActions}>
                 <TouchableOpacity style={styles.dismissButton}>
                   <Text style={styles.dismissText}>Dismiss</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.viewButton}>
+                <TouchableOpacity
+                  style={styles.viewButton}
+                  onPress={() => {
+                    const formId = notification?.payload?.formId;
+                    if (formId) {
+                      navigation.navigate('SubmissionSummaryScreen', { formId, ...notification.payload });
+                    }
+                  }}
+                >
                   <Text style={styles.viewButtonText}>View</Text>
                 </TouchableOpacity>
               </View>
@@ -176,23 +191,31 @@ const NotificationsScreen = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Yesterday Notifications</Text>
           
-          {yesterdayNotifications.map((notification) => (
+          {loading ? null : groups.yests.length === 0 ? null : groups.yests.map((notification) => (
             <View key={notification.id} style={styles.notificationCard}>
               <View style={[styles.notificationIcon, { backgroundColor: getNotificationColor(notification.type) + '20' }]}>
-                <Text style={styles.notificationIconText}>{notification.icon}</Text>
+                <Text style={styles.notificationIconText}>{getNotificationIcon(notification.type)}</Text>
               </View>
               
               <View style={styles.notificationContent}>
                 <Text style={styles.notificationTitle}>{notification.title}</Text>
                 <Text style={styles.notificationMessage}>{notification.message}</Text>
-                <Text style={styles.notificationTime}>{notification.time}</Text>
+                <Text style={styles.notificationTime}>{formatTime(notification.createdAt)}</Text>
               </View>
               
               <View style={styles.notificationActions}>
                 <TouchableOpacity style={styles.dismissButton}>
                   <Text style={styles.dismissText}>Dismiss</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.viewButton}>
+                <TouchableOpacity
+                  style={styles.viewButton}
+                  onPress={() => {
+                    const formId = notification?.payload?.formId;
+                    if (formId) {
+                      navigation.navigate('SubmissionSummaryScreen', { formId, ...notification.payload });
+                    }
+                  }}
+                >
                   <Text style={styles.viewButtonText}>View</Text>
                 </TouchableOpacity>
               </View>
@@ -230,38 +253,11 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 28,
     overflow: 'hidden',
   },
-  hCircleLeft: {
-    position: 'absolute',
-    top: -40,
-    left: -30,
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: '#2A2D86',
-  },
-  hCircleRight: {
-    position: 'absolute',
-    top: -60,
-    right: -60,
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    backgroundColor: '#6F52ED',
-  },
   headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  bellDot: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  bellIcon: { fontSize: 16, color: '#FFFFFF' },
   userPill: {
     backgroundColor: 'rgba(255,255,255,0.22)',
     paddingHorizontal: 16,
