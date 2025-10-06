@@ -425,10 +425,8 @@ import SignupScreen from '../components/screens/SignupScreen';
 
 // App (customers)
 import HomeScreen from '../components/screens/HomeScreen';
-import TabNavigator from './TabNavigator';               // customer tabs (MainTabs)
-
-// App (recycle centers)
-import CenterTabs from './CenterTabs';                   // center tabs (CenterTabs)
+import CenterTabs from './CenterTabs'; // recycle-center tabs
+// Tabs removed
 
 // Shared feature screens
 import RecycleFormScreen from '../components/screens/RecycleFormScreen';
@@ -441,6 +439,7 @@ import EventsListScreen from '../components/screens/Events/EventsListScreen';
 import EventDetailScreen from '../components/screens/Events/EventDetailScreen';
 import AddEventScreen from '../components/screens/Events/AddEventScreen';
 import ManageEventsScreen from '../components/screens/ManageEventsScreen';
+import NotificationsScreen2 from '../components/screens/NotificationsScreen2';
 
 import ForgotPasswordScreen from '../components/screens/ForgotPasswordScreen';
 import ProfileScreen from '../components/screens/ProfileScreen';
@@ -473,12 +472,9 @@ export default function StackNavigator() {
         <Stack.Screen name="SignupScreen" component={SignupScreen} />
       
 
-        {/* Customer app */}
-        <Stack.Screen name="MainTabs" component={TabNavigator} />
+        {/* App main */}
         <Stack.Screen name="HomeScreen" component={HomeScreen} />
-
-        {/* Center app */}
-        <Stack.Screen name="CenterTabs" component={CenterTabs} />
+        <Stack.Screen name="CenterHome" component={CenterTabs} />
 
         {/* Shared feature screens */}
         <Stack.Screen
@@ -486,6 +482,7 @@ export default function StackNavigator() {
           component={RecycleFormScreen}
           options={{ headerShown: false }}
         />
+        <Stack.Screen name="Notifications" component={NotificationsScreen2} />
         <Stack.Screen
           name="SubmissionSummaryScreen"
           component={SubmissionSummaryScreen}

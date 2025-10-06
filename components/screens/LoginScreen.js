@@ -23,10 +23,19 @@ export default function LoginScreen({ navigation }) {
   const [loading, setLoading]   = useState(false);
 
   const goToTabs = (role) => {
-    navigation.reset({
-      index: 0,
-      routes: [{ name: role === 'center' ? 'CenterTabs' : 'MainTabs' }],
-    });
+    if (role === 'center') {
+      // Navigate to center dashboard - we'll need to add this route
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'CenterHome' }],
+      });
+    } else {
+      // Navigate to customer dashboard
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'HomeScreen' }],
+      });
+    }
   };
 
   const handleLogin = async () => {
@@ -180,3 +189,5 @@ const styles = StyleSheet.create({
   dividerTxt: { color: TEXT_SUB, marginHorizontal: 8 },
   hr: { flex: 1, height: 1, backgroundColor: GREEN_SOFT },
 });
+
+

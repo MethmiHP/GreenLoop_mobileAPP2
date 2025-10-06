@@ -8,6 +8,7 @@ A React Native mobile app built with Expo for ocean conservation and environment
 - **Onboarding**: 3-step onboarding process
 - **Authentication**: Login and Signup screens
 - **Home Dashboard**: Overview of user stats and quick actions
+- **AI Chatbot**: OpenAI-powered recycling assistant with fallback responses
 - **Eco Habits**: Track and manage eco-friendly habits
 - **Action Events**: Join ocean conservation events
 - **Ocean Awareness**: Educational content about ocean conservation
@@ -141,6 +142,51 @@ The app has been tested for:
 - Navigation flow
 - Touch interactions
 - Status bar handling
+
+## AI Chatbot Integration
+
+The app includes an AI-powered chatbot powered by OpenAI's GPT-3.5-turbo model with comprehensive GreenLoop knowledge:
+
+### Features
+- **Smart Responses**: Context-aware recycling and sustainability advice
+- **Comprehensive Knowledge**: Complete understanding of all GreenLoop features
+- **Fallback System**: Multiple layers of fallback for reliability
+- **Personalized Suggestions**: Uses user's location and recycle form data
+- **Real-time Interaction**: Natural conversation flow
+
+### Knowledge Base
+The chatbot has comprehensive knowledge about:
+- **App Overview**: Complete GreenLoop functionality and purpose
+- **Recycling System**: 7 item categories, submission process, points system
+- **Features**: AI assistant, recycling centers, events, eco habits, notifications
+- **User Types**: Customer and recycle center roles and capabilities
+- **Screens & Navigation**: All app screens and user journey
+- **Technical Details**: Platform, backend, AI integration, caching
+- **Events**: Community events with points and difficulty levels
+- **Habits**: Eco habits tracking with daily point rewards
+- **Centers**: Recycling center finder with map and filtering
+
+### API Integration
+- **Primary**: OpenAI GPT-3.5-turbo API with comprehensive system prompt
+- **Fallback 1**: Comprehensive knowledge base with intelligent responses
+- **Fallback 2**: Local reuse ideas database
+- **Caching**: 5-minute response caching to reduce API calls
+- **Rate Limiting**: Exponential backoff retry logic with graceful fallback
+
+### Usage
+1. Navigate to the chatbot from the submission summary screen
+2. Ask questions about recycling, reuse, sustainability, or GreenLoop features
+3. Get personalized suggestions based on your items and location
+4. Receive comprehensive responses about any aspect of the app
+
+### Example Questions
+- "What is GreenLoop?"
+- "How do I submit recyclable items?"
+- "What events can I join?"
+- "How do eco habits work?"
+- "Where can I find recycling centers?"
+- "What can I do with plastic bottles?"
+- "How does the points system work?"
 
 ## Future Enhancements
 

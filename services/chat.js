@@ -1,7 +1,9 @@
 // services/chat.js
-// Client-only fallback: generates reuse ideas locally (no backend).
+// Enhanced chat service with OpenAI API integration and local fallback
 
-// Small idea bank (expand anytime)
+import { sendToOpenAI, getFallbackResponse } from './openai';
+
+// Small idea bank (expand anytime) - kept as ultimate fallback
 const IDEAS = {
     plastic: [
       'Cut bottles into herb planters (easy).',
@@ -64,9 +66,36 @@ const IDEAS = {
     return lines.join('\n');
   }
   
-  // Keep this API stable so you can drop in a Cloud Function later.
+  // Enhanced API with OpenAI integration and fallback
   export async function sendMessage({ text, items = [], city = '', district = '' }) {
-    // Ignore `text` for now (you can use it to vary tone later)
-    return localReuseIdeas({ items, city, district });
+    try {
+      // Try OpenAI API first
+      const aiResponse = await sendToOpenAI(text, items, city, district);
+      return aiResponse;
+    } catch (openaiError) {
+      console.warn('OpenAI API failed, using fallback:', openaiError.message);
+      
+      // Check if it's a rate limiting error
+      if (openaiError.message.includes('429') || openaiError.message.includes('Rate limit')) {
+        console.log('Rate limit detected, using enhanced fallback');
+      }
+      
+      try {
+        // Try enhanced fallback response
+        const fallbackResponse = getFallbackResponse(text, items, city, district);
+        
+        // Add a note about rate limiting if applicable
+        if (openaiError.message.includes('429') || openaiError.message.includes('Rate limit')) {
+          return `${fallbackResponse}\n\n*Note: AI responses are temporarily limited. This is a smart fallback response!*`;
+        }
+        
+        return fallbackResponse;
+      } catch (fallbackError) {
+        console.warn('Fallback failed, using local ideas:', fallbackError.message);
+        
+        // Ultimate fallback - local reuse ideas
+        return localReuseIdeas({ items, city, district });
+      }
+    }
   }
   

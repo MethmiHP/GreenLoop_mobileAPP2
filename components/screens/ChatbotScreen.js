@@ -37,7 +37,7 @@ export default function ChatbotScreen() {
   const welcome = useMemo(() => {
     const loc = [city, district].filter(Boolean).join(', ');
     const itemLine = items.length ? `I see ${items.join(', ')} in your form.` : '';
-    return `Hi! I’m your GreenLoop Reuse Coach.\n${loc ? `Location: ${loc}. ` : ''}${itemLine} Ask anything or tap a button below.`;
+    return `Hi! I'm Chatty AI, your GreenLoop Reuse Coach! 🤖\n${loc ? `Location: ${loc}. ` : ''}${itemLine} I can help you with creative reuse ideas, recycling tips, and sustainability advice. Ask me anything!`;
   }, [items, city, district]);
 
   const [messages, setMessages] = useState([{ id: 'm1', role: 'assistant', content: welcome }]);
@@ -65,7 +65,7 @@ export default function ChatbotScreen() {
     setInput('');
 
     const typingId = `${Date.now()}_typing`;
-    setMessages(prev => [...prev, { id: typingId, role: 'assistant', content: '…' }]);
+    setMessages(prev => [...prev, { id: typingId, role: 'assistant', content: '🤖 AI is thinking...' }]);
 
     try {
       setSending(true);
@@ -80,13 +80,13 @@ export default function ChatbotScreen() {
   };
 
   const quickAskAnything = () => {
-    handleSend('What can you help me with about recycling and reuse?');
+    handleSend('What are the most important things I should know about recycling and sustainability?');
   };
 
   const quickIdeasForMyItems = () => {
     const prompt = items.length
-      ? `Suggest 5 creative ways to reuse: ${items.join(', ')}`
-      : 'Suggest 5 creative, low-cost reuse ideas for common household waste';
+      ? `I have these items: ${items.join(', ')}. Can you give me 5 creative and practical reuse ideas for each item?`
+      : 'Can you give me 5 creative, low-cost reuse ideas for common household waste items like plastic bottles, paper, and old clothes?';
     handleSend(prompt);
   };
 
@@ -124,17 +124,17 @@ export default function ChatbotScreen() {
           {messages.length <= 2 && (
             <View style={styles.capabilitiesBox}>
               <View style={styles.botBadge}><Text style={{ fontSize: 26 }}>🤖</Text></View>
-              <Text style={styles.capTitle}>Capabilities ..</Text>
-              <Text style={styles.capSub}>These are just few things that I can do ..</Text>
+              <Text style={styles.capTitle}>AI-Powered Capabilities</Text>
+              <Text style={styles.capSub}>Powered by OpenAI • Here's what I can help you with:</Text>
 
               <TouchableOpacity style={styles.capBtn} onPress={quickAskAnything}>
-                <Text style={styles.capBtnTitle}>Answer all your questions</Text>
-                <Text style={styles.capBtnSub}>Ask me anything you like to know</Text>
+                <Text style={styles.capBtnTitle}>💬 Answer All Your Questions</Text>
+                <Text style={styles.capBtnSub}>Ask me anything about recycling, sustainability, or eco-friendly living</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.capBtn} onPress={quickIdeasForMyItems}>
-                <Text style={styles.capBtnTitle}>Generate creative reuse ideas</Text>
-                <Text style={styles.capBtnSub}>based on category</Text>
+                <Text style={styles.capBtnTitle}>♻️ Creative Reuse Ideas</Text>
+                <Text style={styles.capBtnSub}>Get personalized suggestions based on your items</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -150,7 +150,7 @@ export default function ChatbotScreen() {
           <View style={styles.inputBar}>
             <TextInput
               style={styles.input}
-              placeholder="Ask me anything"
+              placeholder="Ask Chatty AI anything about recycling..."
               placeholderTextColor="#9fb5a4"
               value={input}
               onChangeText={setInput}
