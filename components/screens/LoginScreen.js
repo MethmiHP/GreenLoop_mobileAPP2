@@ -11,10 +11,10 @@ import { doc, getDoc } from 'firebase/firestore';
 
 const { width } = Dimensions.get('window');
 
-const GREEN_BG = '#0b1d12';
-const GREEN_CARD = '#102a19';
+const GREEN_BG = '#1E2500';
+const GREEN_CARD = '#1E2500';
 const GREEN_SOFT = 'rgba(255,255,255,0.06)';
-const GREEN_ACCENT = '#92c21a';
+const GREEN_ACCENT = '#809C13';
 const TEXT_SUB = '#9fb5a4';
 
 export default function LoginScreen({ navigation }) {
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: GREEN_BG },
   bgLayer: { ...StyleSheet.absoluteFillObject },
   blob: { position: 'absolute', backgroundColor: '#a4d04a', borderRadius: 100 },
-  header: { paddingTop: 48, paddingHorizontal: 22, paddingBottom: 12 },
+  header: { paddingTop: 48, paddingHorizontal: 22, paddingBottom: 12, backgroundColor: '#809C13' },
   brand: {
     color: '#e8f6d6', fontSize: 28, fontWeight: '900',
     fontFamily: Platform.select({ ios: 'Georgia', android: 'serif' }),

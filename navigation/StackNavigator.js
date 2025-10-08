@@ -410,9 +410,10 @@
 // }
 
 // navigation/StackNavigator.js
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import React, { useMemo, useRef, useState } from 'react';
+import { NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
+import { ImageBackground, StyleSheet, View } from 'react-native';
 
 // Launch / Onboarding / Auth
 import LaunchScreen from '../components/screens/LaunchScreen';
@@ -456,8 +457,35 @@ const Stack = createStackNavigator();
  *  - else → LoginScreen
  */
 export default function StackNavigator() {
+  const navigationRef = useNavigationContainerRef();
+  const [currentRouteName, setCurrentRouteName] = useState(undefined);
+
+  const excludedRoutes = useMemo(
+    () => new Set(['LaunchScreen', 'LaunchIntroScreen', 'Onboarding1', 'Onboarding2', 'Onboarding3']),
+    []
+  );
+  const showBackground = currentRouteName ? !excludedRoutes.has(currentRouteName) : false;
+
   return (
-    <NavigationContainer>
+    <NavigationContainer
+      ref={navigationRef}
+      onReady={() => {
+        try {
+          const name = navigationRef.getCurrentRoute()?.name;
+          setCurrentRouteName(name);
+        } catch {}
+      }}
+      onStateChange={() => {
+        try {
+          const name = navigationRef.getCurrentRoute()?.name;
+          if (name && name !== currentRouteName) setCurrentRouteName(name);
+        } catch {}
+      }}
+    >
+      <View style={{ flex: 1 }}>
+        {showBackground ? (
+          <View style={[StyleSheet.absoluteFillObject, { backgroundColor: '#1E2500' }]} />
+        ) : null}
       <Stack.Navigator
         initialRouteName="LaunchScreen"
         screenOptions={{ headerShown: false, gestureEnabled: false }}
@@ -528,6 +556,7 @@ export default function StackNavigator() {
         />
 
       </Stack.Navigator>
+      </View>
     </NavigationContainer>
   );
 }

@@ -4,13 +4,15 @@ import React, { useEffect, useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet,
   ActivityIndicator, Alert, ScrollView, StatusBar,
-  KeyboardAvoidingView, Platform, SafeAreaView
+  KeyboardAvoidingView, Platform, SafeAreaView, ImageBackground
 } from 'react-native';
 import { auth, db } from '../../firebase';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { updateProfile } from 'firebase/auth';
 
 export default function ProfileScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const uid = auth.currentUser?.uid;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -126,13 +128,32 @@ export default function ProfileScreen({ navigation }) {
       style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#0b1d12' }}>
+
+       {/* profile background image */}
+       <ImageBackground
+        source={require('../../assets/background_final.png')}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      />
+
+<ImageBackground
+        source={require('../../assets/background_final.png')}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      />
+
+      <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
+        <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+          <View style={{ width: 42 }} />
+          <Text style={styles.headerTitle}>Profile</Text>
+          <View style={{ width: 42 }} />
+        </View>
         <ScrollView
           style={styles.root}
           contentContainerStyle={{ padding: 20 }}
           keyboardShouldPersistTaps="handled"
         >
-          <StatusBar barStyle="light-content" backgroundColor="#0b1d12" />
+          <StatusBar barStyle="light-content" backgroundColor="#1E2500" />
           <View style={styles.card}>
             <Text style={styles.title}>Edit Profile</Text>
 
@@ -167,11 +188,22 @@ export default function ProfileScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0b1d12' },
+  root: { flex: 1, backgroundColor: 'transparent' },
+  header: {
+    paddingBottom: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    alignItems: 'center',
+    backgroundColor: '#809C13',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  headerTitle: { color: '#ffffff', fontWeight: '800', fontSize: 18 },
   card: {
-    backgroundColor: '#102a19',
+    backgroundColor: '#1E2500',
     borderRadius: 14,
     padding: 18,
+    
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
     shadowColor: '#000',
@@ -192,7 +224,7 @@ const styles = StyleSheet.create({
   btn: {
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#92c21a',
+    backgroundColor: '#809C13',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 14,

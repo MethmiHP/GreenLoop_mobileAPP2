@@ -173,14 +173,14 @@ export default function AddEventScreen({ navigation, route }) { // ✅ fixed nam
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0b1d12' },
+  container: { flex: 1, backgroundColor: '#1E2500' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    backgroundColor: '#0b1d12',
+    backgroundColor: '#1E2500',
   },
   headerTitle: {
     color: '#fff',
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   btnTxt: {
-    color: '#0b1d12',
+    color: '#1E2500',
     fontWeight: 'bold',
     fontSize: 16,
   },

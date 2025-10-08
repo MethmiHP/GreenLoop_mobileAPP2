@@ -8,7 +8,7 @@ import {
   Linking,
   ActivityIndicator,
   TextInput,
-  ImageBackground,
+  
   Platform,
 } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
@@ -16,7 +16,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { db } from '../../firebase';
 
-const BG = '#0f2416';
+const BG = '#1E2500';
 const CARD = '#12301f';
 const CHIP = '#133222';
 const CHIP_ACTIVE = '#1b4d32';
@@ -93,12 +93,7 @@ export default function CentersListScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} style={styles.safeRoot}>
-      <ImageBackground
-        source={require('../../assets/background.png')}
-        resizeMode="cover"
-        style={styles.bg}
-        imageStyle={styles.bgImg}
-      >
+      <View style={styles.bg}>
         {/* Header (safe for notch) */}
         <View style={[styles.header, { paddingTop: insets.top + 2 }]}>
           <TouchableOpacity style={styles.circleBtn} onPress={() => navigation.goBack()}>
@@ -162,7 +157,7 @@ export default function CentersListScreen() {
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
           />
         )}
-      </ImageBackground>
+      </View>
     </SafeAreaView>
   );
 }
@@ -223,7 +218,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#23491633',
+    backgroundColor: '#809C13',
   },
   circleBtn: {
     width: 38, height: 38, borderRadius: 19,

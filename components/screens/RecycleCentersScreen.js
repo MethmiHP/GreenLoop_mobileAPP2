@@ -12,7 +12,7 @@ import {
   Linking,
   RefreshControl,
   Platform,
-  ImageBackground,
+  
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
@@ -20,10 +20,10 @@ import { db } from '../../firebase';
 
 const { width } = Dimensions.get('window');
 
-const BG = '#0b1d12';
+const BG = '#1E2500';
 const CARD = '#102a19';
 const SOFT = 'rgba(255,255,255,0.08)';
-const ACCENT = '#92c21a';
+const ACCENT = '#809C13';
 const CHIP_ACTIVE = '#1c4b31';
 const SUB = '#a7bfae';
 
@@ -59,12 +59,7 @@ export default function RecycleCentersScreen({ navigation }) {
   return (
     <SafeAreaView edges={['bottom']} style={styles.safeRoot}>
       <StatusBar barStyle="light-content" backgroundColor={BG} />
-      <ImageBackground
-        source={require('../../assets/background.png')}
-        resizeMode="cover"
-        style={styles.bg}
-        imageStyle={styles.bgImg}
-      >
+      <View style={styles.bg}>
         {/* Header - padded for notch/Dynamic Island */}
         <View style={[styles.header, { paddingTop: insets.top + 4 }]}>
           <TouchableOpacity style={styles.circleBtn} onPress={() => navigation.goBack()}>
@@ -103,7 +98,7 @@ export default function RecycleCentersScreen({ navigation }) {
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
           />
         )}
-      </ImageBackground>
+      </View>
     </SafeAreaView>
   );
 }
@@ -188,14 +183,13 @@ const pretty = (s) =>
 const styles = StyleSheet.create({
   safeRoot: { flex: 1, backgroundColor: BG },
   bg: { flex: 1 },
-  bgImg: { opacity: 0.35 },
 
   header: {
     paddingBottom: 10,
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#23491633',
+    backgroundColor: '#809C13',
   },
   headerTitle: {
     flex: 1,
@@ -236,7 +230,7 @@ const styles = StyleSheet.create({
     height: 64,
     borderRadius: 10,
     marginRight: 12,
-    backgroundColor: '#0f2010',
+    backgroundColor: '#1E2500',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,

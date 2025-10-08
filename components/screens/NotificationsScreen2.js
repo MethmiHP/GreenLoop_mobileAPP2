@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   StatusBar,
   Alert,
+  ImageBackground,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, db } from '../../firebase';
@@ -69,6 +70,19 @@ export default function NotificationsScreen2({ navigation }) {
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor="#2b4a17" />
+      {/* Notifications background image */}
+      <ImageBackground
+        source={require('../../assets/background_final.png')}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      />
+
+        {/* Home background image */}
+        <ImageBackground
+        source={require("../../assets/background_final.png")}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      />
 
       {/* Header */}
       <View style={styles.header}>
@@ -163,17 +177,17 @@ export default function NotificationsScreen2({ navigation }) {
   );
 }
 
-const PANEL_BG = '#14240d';
-const CARD_BG = '#1c3112';
+const PANEL_BG = '#1E2500';
+const CARD_BG = '#1E2500';
 const TITLE = '#d7e9c4';
 const TEXT = '#b9caa9';
-const ACCENT = '#87c442';
+const ACCENT = '#809C13';
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: PANEL_BG },
+  root: { flex: 1, backgroundColor: '#1E2500' },
 
   header: {
-    backgroundColor: '#2b4a17',
+    backgroundColor: '#809C13',
     paddingTop: 48,
     paddingBottom: 12,
     paddingHorizontal: 16,
@@ -205,7 +219,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 8 },
+    shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 8,
   },
   cardTitle: { color: TITLE, fontWeight: '800', marginBottom: 6 },
   cardMsg: { color: TEXT },
@@ -226,7 +240,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#14240d',
+    backgroundColor: PANEL_BG,
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',

@@ -1,7 +1,7 @@
 EventDetailScreen.js
 
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons'; // expo install @expo/vector-icons
 import { useNavigation } from '@react-navigation/native';
@@ -12,6 +12,11 @@ export default function EventDetailScreen({ route }) {
 
   return (
     <SafeAreaView style={styles.root}>
+      <ImageBackground
+        source={require('../../../assets/background_final.png')}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      />
       {/* Top bar */}
       <View style={styles.topBar}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -56,7 +61,7 @@ export default function EventDetailScreen({ route }) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#486d1a', // deep green like screenshot
+    backgroundColor: 'transparent',
   },
   topBar: {
     flexDirection: 'row',
@@ -64,6 +69,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
+    backgroundColor: '#809C13',
   },
   header: {
     color: '#fff',

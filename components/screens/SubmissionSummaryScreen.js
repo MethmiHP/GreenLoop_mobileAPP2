@@ -22,7 +22,7 @@ const CATEGORY_META = {
 };
 
 const GREEN_BG = '#10270a';
-const GREEN_CARD = '#172f10';
+const GREEN_CARD = '#1E2500';
 const GREEN_ACCENT = '#87a60d';
 
 export default function SubmissionSummaryScreen({ route, navigation }) {
@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   detailsBox: { marginTop: 10, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', padding: 12 },
   detailsTitle: { color: '#cfe6b2', fontWeight: '800', textAlign: 'center', marginBottom: 8 },
   itemsWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  itemCard: { width: (width - 16 * 2 - 12 * 2 - 8) / 2, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', paddingVertical: 10, paddingHorizontal: 12, marginBottom: 10, backgroundColor: '#0f2010' },
+  itemCard: { width: (width - 16 * 2 - 12 * 2 - 8) / 2, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', paddingVertical: 10, paddingHorizontal: 12, marginBottom: 10, backgroundColor: '#1E2500' },
   itemEmoji: { fontSize: 22, textAlign: 'center' },
   itemName: { color: '#e2e8f0', textAlign: 'center', marginTop: 4, fontWeight: '700' },
   itemQty: { color: '#9fb180', textAlign: 'center', marginTop: 2, fontWeight: '700' },
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   locationNote: { color: '#b7caa0', marginTop: 8, textAlign: 'center' },
   nextQ: { color: '#e7f2d9', textAlign: 'center', marginTop: 16, marginBottom: 8, fontWeight: '700' },
 
-  cta: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: '#0f2010' },
+  cta: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: '#1E2500' },
   ctaIcon: { fontSize: 18, marginRight: 12 },
   ctaTitle: { color: '#e7f2d9', fontWeight: '800' },
   ctaSub: { color: '#b7caa0', fontSize: 12 },
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
   doneTxt: { color: '#10270a', fontWeight: '900', letterSpacing: 0.7 },
 
   flashWrap: { marginHorizontal: 16, marginTop: 8, marginBottom: 8, padding: 12, borderRadius: 14, backgroundColor: '#113018', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', flexDirection: 'row', alignItems: 'center' },
-  flashBadge: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#0f2010', alignItems: 'center', justifyContent: 'center', marginRight: 10 },
+  flashBadge: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#1E2500', alignItems: 'center', justifyContent: 'center', marginRight: 10 },
   flashTitle: { color: '#eaf7de', fontWeight: '900' },
   flashMsg: { color: '#cfe6b2', marginTop: 2 },
   flashClose: { color: '#cfe6b2', fontWeight: '900', fontSize: 16, paddingHorizontal: 6 },

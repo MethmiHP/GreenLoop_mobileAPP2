@@ -14,10 +14,10 @@ import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../../firebase';
 
-const BG = '#0b1d12';
+const BG = '#1E2500';
 const CARD = '#102a19';
 const SOFT = 'rgba(255,255,255,0.08)';
-const ACCENT = '#92c21a';
+const ACCENT = '#809C13';
 
 export default function CenterHomeScreen({ navigation }) {
   const [center, setCenter] = useState(null);
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#23491633',
+    backgroundColor: '#809C13',
   },
   brand: {
     flex: 1,

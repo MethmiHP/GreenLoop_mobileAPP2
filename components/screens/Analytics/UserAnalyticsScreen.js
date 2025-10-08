@@ -13,10 +13,10 @@ import * as Print from "expo-print";
 
 const { width } = Dimensions.get("window");
 
-const BG = "#0b1d12";
+const BG = "#1E2500";
 const CARD = "#102a19";
 const SOFT = "rgba(255,255,255,0.08)";
-const ACCENT = "#87a60d";
+const ACCENT = "#809C13";
 const TEXT = "#eaf7de";
 const SUB = "#cbd5e1";
 
@@ -375,10 +375,10 @@ export default function UserAnalyticsScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.safeRoot]} edges={["top","left","right","bottom"]}>
-      <StatusBar barStyle="light-content" backgroundColor="#10270a" />
+      <StatusBar barStyle="light-content" backgroundColor="#809C13" />
 
       {/* Header */}
-      <View style={[styles.headerRow, { paddingTop: insets.top + 2 }]}>
+      <View style={[styles.headerRow, { paddingTop: insets.top + 2, backgroundColor: '#809C13' }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
           <Text style={styles.headerBtnText}>‹</Text>
         </TouchableOpacity>
@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
   sectionCard: { marginHorizontal: 16, marginTop: 12, padding: 14, borderRadius: 18, backgroundColor: CARD, borderWidth: 1, borderColor: SOFT },
   sectionTitle: { color: "#e7f2d9", fontWeight: "800", marginBottom: 8 },
 
-  chartBox: { backgroundColor: "#0f2010", borderRadius: 12, paddingVertical: 10, paddingHorizontal: 8, borderWidth: 1, borderColor: SOFT },
+  chartBox: { backgroundColor: "#1E2500", borderRadius: 12, paddingVertical: 10, paddingHorizontal: 8, borderWidth: 1, borderColor: SOFT },
   bar: { width: 22, borderRadius: 6, backgroundColor: ACCENT, marginHorizontal: 6 },
   barVal: { color: "#fff", fontSize: 11, textAlign: "center", marginTop: 6, opacity: 0.9 },
   barLabel: { color: "#cbd5e1", fontSize: 11 },

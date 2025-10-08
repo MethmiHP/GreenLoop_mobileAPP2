@@ -12,6 +12,7 @@ import {
   StatusBar,
   Dimensions,
   Alert,
+  ImageBackground,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,10 +20,10 @@ import { sendMessage } from '../../services/chat';
 
 const { width } = Dimensions.get('window');
 
-const GREEN_BG = '#10270a';
-const GREEN_CARD = '#172f10';
-const GREEN_SOFT = '#0f2010';
-const GREEN_ACCENT = '#87a60d';
+const GREEN_BG = '#1E2500';
+const GREEN_CARD = '#1E2500';
+const GREEN_SOFT = '#1E2500';
+const GREEN_ACCENT = '#809C13';
 
 export default function ChatbotScreen() {
   const navigation = useNavigation();
@@ -103,10 +104,15 @@ export default function ChatbotScreen() {
 
   return (
     <SafeAreaView edges={['bottom']} style={styles.safeRoot}>
-      <StatusBar barStyle="light-content" backgroundColor={GREEN_BG} />
+      <ImageBackground
+        source={require('../../assets/background_final.png')}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      />
+      <StatusBar barStyle="light-content" backgroundColor="#809C13" />
 
       {/* Header (notch-safe) */}
-      <View style={[styles.header, { paddingTop: insets.top + 2 }]}>
+      <View style={[styles.header, { paddingTop: insets.top + 2, backgroundColor: '#809C13' }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
           <Text style={styles.headerBtnTxt}>‹</Text>
         </TouchableOpacity>
@@ -172,7 +178,7 @@ export default function ChatbotScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeRoot: { flex: 1, backgroundColor: GREEN_BG },
+  safeRoot: { flex: 1, backgroundColor: 'transparent' },
 
   header: {
     paddingBottom: 10, paddingHorizontal: 12,

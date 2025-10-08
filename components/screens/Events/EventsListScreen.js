@@ -11,6 +11,7 @@ import {
   SafeAreaView
 } from 'react-native';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import { ImageBackground, StyleSheet as RNStyleSheet } from 'react-native';
 import { db } from '../../../firebase';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -38,6 +39,11 @@ export default function EventsListScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.root}>
+      <ImageBackground
+        source={require('../../../assets/background_final.png')}
+        style={RNStyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      />
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
@@ -77,7 +83,7 @@ export default function EventsListScreen({ navigation }) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#264d1f', // dark leafy green background
+    backgroundColor: 'transparent',
   },
   center: {
     flex: 1,
@@ -86,7 +92,7 @@ const styles = StyleSheet.create({
   },
   header: {
     height: 56,
-    backgroundColor: '#3a632e', // lighter green top bar
+    backgroundColor: '#809C13',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -101,15 +107,11 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1c3a15',
+    backgroundColor: '#1E2500',
     padding: 16,
     borderRadius: 12,
     marginBottom: 14,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
+    shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 8,
   },
   title: {
     color: '#fff',

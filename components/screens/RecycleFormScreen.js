@@ -3,9 +3,10 @@ import React, { useMemo, useState, useEffect, useRef } from "react";
 import {
   View, Text, StyleSheet, Dimensions, StatusBar, ScrollView,
   TouchableOpacity, TextInput, KeyboardAvoidingView, Platform,
-  Modal, FlatList, Alert, ImageBackground
+  Modal, FlatList, Alert
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ImageBackground, StyleSheet as RNStyleSheet } from "react-native";
 import {
   addDoc, collection, serverTimestamp, doc, getDoc, updateDoc, setDoc, increment, query, where, getDocs
 } from "firebase/firestore";
@@ -30,9 +31,9 @@ const CATEGORY_META = [
   { key: "regiform",  label: "Regiform",  emoji: "📦" },
 ];
 
-const GREEN_BG = "#10270a";
+const GREEN_BG = "#1E2500";
 const GREEN_CARD = "#172f10";
-const GREEN_ACCENT = "#87a60d";
+const GREEN_ACCENT = "#809C13";
 const SOFT = "rgba(255,255,255,0.08)";
 const TEXT = "#e6f3d6";
 const SUB = "#cbd5e1";
@@ -235,14 +236,14 @@ export default function RecycleFormScreen({ navigation }) {
 
   return (
     <SafeAreaView edges={["bottom"]} style={styles.safeRoot}>
-      <StatusBar barStyle="light-content" backgroundColor={GREEN_BG} />
-
       <ImageBackground
-        source={require("../../assets/background.png")}
+        source={require("../../assets/background_final.png")}
+        style={RNStyleSheet.absoluteFillObject}
         resizeMode="cover"
-        style={styles.bg}
-        imageStyle={styles.bgImg}
-      >
+      />
+      <StatusBar barStyle="light-content" backgroundColor="#809C13" />
+
+      <View style={styles.bg}>
         {flash && (
           <View style={styles.flashWrap}>
             <View style={styles.flashBadge}><Text style={{ fontSize: 14 }}>⚠️</Text></View>
@@ -256,7 +257,7 @@ export default function RecycleFormScreen({ navigation }) {
           </View>
         )}
 
-        <View style={[styles.headerRow, { paddingTop: insets.top + 2 }]}>
+        <View style={[styles.headerRow, { paddingTop: insets.top + 2, backgroundColor: '#809C13' }]}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
             <Text style={styles.headerBtnText}>‹</Text>
           </TouchableOpacity>
@@ -357,25 +358,24 @@ export default function RecycleFormScreen({ navigation }) {
             </View>
           </View>
         </Modal>
-      </ImageBackground>
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeRoot: { flex: 1, backgroundColor: GREEN_BG },
+  safeRoot: { flex: 1, backgroundColor: 'transparent' },
   bg: { flex: 1 },
-  bgImg: { opacity: 0.35 },
 
   headerRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 8 },
   headerBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
   headerBtnText: { color: '#fff', fontSize: 20, fontWeight: '700' },
   headerTitle: { flex: 1, textAlign: 'center', color: TEXT, fontSize: 22, fontWeight: '800', fontFamily: Platform.select({ ios: 'Georgia', android: 'serif' }) },
 
-  card: { marginHorizontal: 16, marginTop: 8, padding: 16, borderRadius: 18, backgroundColor: GREEN_CARD, borderWidth: 1, borderColor: SOFT, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
+  card: { marginHorizontal: 16, marginTop: 8, padding: 16, borderRadius: 18, backgroundColor: '#1E2500', borderWidth: 1, borderColor: SOFT, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
 
   gridWrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  catBox: { backgroundColor: '#0f2010', borderRadius: 16, paddingVertical: 14, paddingHorizontal: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 12, alignItems: 'center', width: (width - 16 * 2 - 12) / 2 },
+  catBox: { backgroundColor: '#1E2500', borderRadius: 16, paddingVertical: 14, paddingHorizontal: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', marginBottom: 12, alignItems: 'center', width: (width - 16 * 2 - 12) / 2 },
   catEmoji: { fontSize: 28, textAlign: 'center', marginBottom: 8 },
   catLabel: { color: '#e2e8f0', fontWeight: '700', textAlign: 'center', marginBottom: 10 },
 

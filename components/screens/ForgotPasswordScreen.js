@@ -30,7 +30,7 @@ export default function ForgotPasswordScreen({ navigation }) {
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="light-content" backgroundColor="#0b1d12" />
+      <StatusBar barStyle="light-content" backgroundColor="#1E2500" />
       <View style={styles.card}>
         <Text style={styles.title}>Reset password</Text>
         <Text style={styles.subtitle}>Enter your email to receive a reset link</Text>
@@ -58,8 +58,8 @@ export default function ForgotPasswordScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0b1d12', justifyContent: 'center', padding: 16 },
-  card: { padding: 18, borderRadius: 14, backgroundColor: '#102a19', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  root: { flex: 1, backgroundColor: '#1E2500', justifyContent: 'center', padding: 16 },
+  card: { padding: 18, borderRadius: 14, backgroundColor: '#1E2500', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
   title: { color: '#eaf7de', fontWeight: '900', fontSize: 18, marginBottom: 6 },
   subtitle: { color: '#9fb5a4', marginBottom: 12 },
   input: { height: 50, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 12, paddingHorizontal: 12, color: '#eef7e8', marginTop: 8 },

@@ -12,10 +12,10 @@ import { auth as appAuth, db } from '../../firebase';
 
 const { width, height } = Dimensions.get('window');
 
-const GREEN_BG = '#0b1d12';
-const GREEN_CARD = '#102a19';
+const GREEN_BG = '#1E2500';
+const GREEN_CARD = '#1E2500';
 const GREEN_SOFT = 'rgba(255,255,255,0.08)';
-const GREEN_ACCENT = '#92c21a';
+const GREEN_ACCENT = '#809C13';
 const TEXT_SUB = '#a7bfae';
 
 // Simple options for a center’s accepted items
@@ -325,7 +325,7 @@ export default function SignupScreen({ navigation }) {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: GREEN_BG },
   header: {
-    paddingTop: 46, paddingBottom: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center',
+    paddingTop: 46, paddingBottom: 12, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', backgroundColor: '#809C13',
   },
   backBtn: {
     width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',

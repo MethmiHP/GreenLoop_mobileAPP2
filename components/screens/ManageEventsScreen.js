@@ -149,7 +149,7 @@ export default function ManageEventsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0b1d12' },
+  root: { flex: 1, backgroundColor: '#1E2500' },
   header: {
     height: 56,
     backgroundColor: '#23491633',
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     margin: 16,
     padding: 16,
     borderRadius: 14,
-    backgroundColor: '#102a19',
+    backgroundColor: '#1E2500',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.06)',
   },
