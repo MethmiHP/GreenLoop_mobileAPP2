@@ -1,12 +1,15 @@
 // components/screens/HomeScreen.js
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, Dimensions, ScrollView,
   Platform, Alert, StatusBar
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { doc, getDoc, collection, query, orderBy, limit, onSnapshot } from "firebase/firestore";
+import {
+  doc, getDoc, collection, query, orderBy, limit, onSnapshot,
+  where, getCountFromServer
+} from "firebase/firestore";
 import { auth, db } from "../../firebase";
 
 const { width } = Dimensions.get("window");
@@ -33,6 +36,7 @@ export default function HomeScreen({ navigation, route }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [flash, setFlash] = useState(null);
   const [eventsPreview, setEventsPreview] = useState([]);
+  const [totalRecycles, setTotalRecycles] = useState(0); // NEW
 
   // Flash only (no optimistic points, no Firestore writes)
   useEffect(() => {
@@ -46,6 +50,29 @@ export default function HomeScreen({ navigation, route }) {
     return () => { if (tFlash) clearTimeout(tFlash); };
   }, [route?.params?.flash, navigation]);
 
+  // Helper: count this user's recycle forms (lifetime)
+  const refreshRecycleCount = useCallback(async (uid) => {
+    try {
+      if (!uid) return;
+      // prefer 'uid' field; if your oldest docs only have 'userId', add a fallback query
+      const q1 = query(collection(db, "recycleForms"), where("uid", "==", uid));
+      const snap1 = await getCountFromServer(q1);
+      let count = snap1.data().count || 0;
+
+      // Fallback for legacy docs that may only have userId (optional)
+      if (count === 0) {
+        const q2 = query(collection(db, "recycleForms"), where("userId", "==", uid));
+        const snap2 = await getCountFromServer(q2);
+        count = Math.max(count, snap2.data().count || 0);
+      }
+
+      setTotalRecycles(count);
+    } catch (e) {
+      console.log("[Home] recycle count error:", e?.code, e?.message);
+      // keep UI stable; you can show a toast/alert if you prefer
+    }
+  }, []);
+
   // Auth + live user profile (server truth only)
   useEffect(() => {
     let unsubscribeUser;
@@ -55,6 +82,7 @@ export default function HomeScreen({ navigation, route }) {
         setUserInfo(null);
         setRole(null);
         setProfile(null);
+        setTotalRecycles(0); // reset
         return;
       }
 
@@ -93,6 +121,13 @@ export default function HomeScreen({ navigation, route }) {
       unsubscribeUser && unsubscribeUser();
     };
   }, []);
+
+  // Recalculate count whenever uid is known or points change (after a submission)
+  useEffect(() => {
+    if (userInfo?.uid) {
+      refreshRecycleCount(userInfo.uid);
+    }
+  }, [userInfo?.uid, profile?.points, refreshRecycleCount]);
 
   // Recent events preview
   useEffect(() => {
@@ -142,7 +177,6 @@ export default function HomeScreen({ navigation, route }) {
   const goCenters = () => navigation.navigate("RecycleCentersScreen");
   const goChatbot = () => navigation.navigate("ChatbotScreen");
   const goProfile = () => navigation.navigate("ProfileScreen");
-  const goEventsList = () => navigation.navigate("EventsListScreen");
 
   const MenuItem = ({ label, icon, onPress }) => (
     <TouchableOpacity style={styles.menuItem} onPress={onPress} hitSlop={HIT}>
@@ -242,6 +276,42 @@ export default function HomeScreen({ navigation, route }) {
             <View style={{ alignItems: "flex-end" }}>
               <Text style={styles.statsTitle}>Total Points</Text>
               <Text style={styles.pointsVal}>{basePoints}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Analytics preview + View All */}
+        <View style={[styles.sectionRow, { marginTop: 12 }]}>
+          <Text style={styles.sectionTitle}>Analytics</Text>
+          <TouchableOpacity onPress={() => navigation.navigate("UserAnalyticsScreen")} hitSlop={HIT}>
+            <Text style={styles.sectionLink}>View all</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.card, { marginTop: 8 }]}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <View style={{ alignItems: "center", flex: 1 }}>
+              <Text style={{ color: "#fff", fontWeight: "900", fontSize: 18 }}>{totalRecycles}</Text>
+              <Text style={{ color: TEXT_SUB, fontWeight: "700", fontSize: 12 }}>Total Recycles</Text>
+            </View>
+            <View style={{ alignItems: "center", flex: 1 }}>
+              <Text style={{ color: "#fff", fontWeight: "900", fontSize: 18 }}>
+                {Number(profile?.points ?? 0).toFixed(1)}
+              </Text>
+              <Text style={{ color: TEXT_SUB, fontWeight: "700", fontSize: 12 }}>Earned Points</Text>
+            </View>
+            <View style={{ alignItems: "center", flex: 1 }}>
+              <Text style={{ color: "#fff", fontWeight: "900", fontSize: 18 }}>
+                {BADGE_ICONS[
+                  (profile?.points != null)
+                    ? (profile.points >= 100 ? 'Earth Champion'
+                      : profile.points >= 50 ? 'Eco Star'
+                      : profile.points >= 20 ? 'Eco Learner'
+                      : 'Beginner Recycler')
+                    : 'Beginner Recycler'
+                ]}
+              </Text>
+              <Text style={{ color: TEXT_SUB, fontWeight: "700", fontSize: 12 }}>Current Badge</Text>
             </View>
           </View>
         </View>

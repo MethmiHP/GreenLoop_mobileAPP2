@@ -444,6 +444,9 @@ import NotificationsScreen2 from '../components/screens/NotificationsScreen2';
 import ForgotPasswordScreen from '../components/screens/ForgotPasswordScreen';
 import ProfileScreen from '../components/screens/ProfileScreen';
 
+import UserAnalyticsScreen from '../components/screens/Analytics/UserAnalyticsScreen';
+
+
 const Stack = createStackNavigator();
 
 /**
@@ -518,6 +521,12 @@ export default function StackNavigator() {
            name="AddEventScreen" 
            component={AddEventScreen} 
         />
+        <Stack.Screen
+          name="UserAnalyticsScreen"
+          component={UserAnalyticsScreen}
+          options={{ headerShown: false }}
+        />
+
       </Stack.Navigator>
     </NavigationContainer>
   );
