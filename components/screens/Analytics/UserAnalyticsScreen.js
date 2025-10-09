@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, Dimensions,
-  ScrollView, StatusBar, Platform, Alert
+  ScrollView, StatusBar, Platform, Alert, ImageBackground
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { collection, getDocs, query, where, orderBy } from "firebase/firestore";
@@ -14,7 +14,7 @@ import * as Print from "expo-print";
 const { width } = Dimensions.get("window");
 
 const BG = "#1E2500";
-const CARD = "#102a19";
+const CARD = "#1E2500";
 const SOFT = "rgba(255,255,255,0.08)";
 const ACCENT = "#809C13";
 const TEXT = "#eaf7de";
@@ -374,18 +374,21 @@ export default function UserAnalyticsScreen({ navigation }) {
   );
 
   return (
-    <SafeAreaView style={[styles.safeRoot]} edges={["top","left","right","bottom"]}>
+    <SafeAreaView style={[styles.safeRoot]} edges={["left","right"]}>
+      <ImageBackground
+        source={require('../../../assets/background_final.png')}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      />
       <StatusBar barStyle="light-content" backgroundColor="#809C13" />
 
       {/* Header */}
-      <View style={[styles.headerRow, { paddingTop: insets.top + 2, backgroundColor: '#809C13' }]}>
+      <View style={[styles.headerRow, { paddingTop: insets.top, backgroundColor: '#809C13' }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
           <Text style={styles.headerBtnText}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Recycle History</Text>
-        <TouchableOpacity onPress={handleDownload} style={styles.downloadBtn}>
-          <Text style={styles.downloadTxt}>Download</Text>
-        </TouchableOpacity>
+        <View style={{ width: 42 }} />
       </View>
 
       {/* Segments */}
@@ -440,22 +443,34 @@ export default function UserAnalyticsScreen({ navigation }) {
             ))}
           </View>
         </View>
+
+        {/* Compact Download button near content end */}
+        <View style={{ paddingHorizontal: 16, marginTop: 12, marginBottom: insets.bottom + 12, alignItems: 'flex-end' }}>
+          <TouchableOpacity style={styles.downloadPrimarySmall} onPress={handleDownload}>
+            <Text style={styles.downloadPrimaryTxt}>Download</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeRoot: { flex: 1, backgroundColor: BG },
+  safeRoot: { flex: 1, backgroundColor: 'transparent' },
 
-  headerRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingBottom: 8 },
-  headerBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
-  headerBtnText: { color: "#fff", fontSize: 20, fontWeight: "700" },
+  headerRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 14 },
+  headerBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
+  headerBtnText: { color: "#fff", fontSize: 18, fontWeight: "900" },
   headerTitle: { flex: 1, textAlign: "center", color: TEXT, fontSize: 20, fontWeight: "800", fontFamily: Platform.select({ ios: "Georgia", android: "serif" }) },
   downloadBtn: { paddingHorizontal: 12, paddingVertical: 8, backgroundColor: ACCENT, borderRadius: 10 },
   downloadTxt: { color: "#10270a", fontWeight: "900" },
 
-  segmentRow: { flexDirection: "row", paddingHorizontal: 16, marginBottom: 6, marginTop: 2, gap: 8 },
+  footerBar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16 },
+  downloadPrimary: { height: 48, borderRadius: 12, backgroundColor: ACCENT, alignItems: "center", justifyContent: "center" },
+  downloadPrimarySmall: { height: 44, paddingHorizontal: 22, borderRadius: 12, backgroundColor: ACCENT, alignItems: "center", justifyContent: "center" },
+  downloadPrimaryTxt: { color: "#0b1d12", fontWeight: "900" },
+
+  segmentRow: { flexDirection: "row", paddingHorizontal: 16, marginBottom: 6, marginTop: 12, gap: 8 },
   segmentBtn: { flex: 1, height: 42, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
   segmentActive: { backgroundColor: "#3f5e1d" },
   segmentTxt: { color: SUB, fontWeight: "800" },
@@ -467,7 +482,7 @@ const styles = StyleSheet.create({
   kpiLabel: { color: SUB, fontSize: 12, marginTop: 4, fontWeight: "700" },
 
   sectionCard: { marginHorizontal: 16, marginTop: 12, padding: 14, borderRadius: 18, backgroundColor: CARD, borderWidth: 1, borderColor: SOFT },
-  sectionTitle: { color: "#e7f2d9", fontWeight: "800", marginBottom: 8 },
+  sectionTitle: { color: "#1E2500", fontWeight: "800", marginBottom: 8 },
 
   chartBox: { backgroundColor: "#1E2500", borderRadius: 12, paddingVertical: 10, paddingHorizontal: 8, borderWidth: 1, borderColor: SOFT },
   bar: { width: 22, borderRadius: 6, backgroundColor: ACCENT, marginHorizontal: 6 },

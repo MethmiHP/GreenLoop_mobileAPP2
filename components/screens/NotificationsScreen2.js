@@ -9,12 +9,15 @@ import {
   StatusBar,
   Alert,
   ImageBackground,
+  Platform,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { auth, db } from '../../firebase';
 import { collection, onSnapshot, query, where, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 
 export default function NotificationsScreen2({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [items, setItems] = useState([]);
   const unreadCount = useMemo(() => (items || []).filter((n) => !n.isRead).length, [items]);
 
@@ -69,7 +72,7 @@ export default function NotificationsScreen2({ navigation }) {
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="light-content" backgroundColor="#2b4a17" />
+      <StatusBar barStyle="light-content" backgroundColor="#809C13" />
       {/* Notifications background image */}
       <ImageBackground
         source={require('../../assets/background_final.png')}
@@ -85,7 +88,7 @@ export default function NotificationsScreen2({ navigation }) {
       />
 
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.hBtn}>
           <Text style={styles.hBtnTxt}>‹</Text>
         </TouchableOpacity>
@@ -188,19 +191,18 @@ const styles = StyleSheet.create({
 
   header: {
     backgroundColor: '#809C13',
-    paddingTop: 48,
-    paddingBottom: 12,
+    paddingBottom: 10,
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
   },
   hBtn: {
-    width: 36, height: 36, borderRadius: 18,
+    width: 42, height: 42, borderRadius: 21,
     backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center',
   },
-  hBtnTxt: { color: '#ecf7e4', fontSize: 18, fontWeight: '700' },
-  hTitle: { flex: 1, textAlign: 'center', color: '#ecf7e4', fontSize: 18, fontWeight: '800' },
-  hRight: { width: 36, alignItems: 'center' },
+  hBtnTxt: { color: '#ecf7e4', fontSize: 18, fontWeight: '900' },
+  hTitle: { flex: 1, textAlign: 'center', color: '#ecf7e4', fontSize: 20, fontWeight: '800', fontFamily: Platform.select({ ios: 'Georgia', android: 'serif' }) },
+  hRight: { width: 42, alignItems: 'center' },
   hBell: { color: '#ecf7e4', fontSize: 16 },
   bellWrap: { flexDirection: 'row', alignItems: 'center' },
   hBadge: {

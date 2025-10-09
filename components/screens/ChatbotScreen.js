@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
-  bubbleUser: { backgroundColor: '#1b4d32', alignSelf: 'flex-end' },
+  bubbleUser: { backgroundColor: '#809C13', alignSelf: 'flex-end' },
   bubbleBot: { backgroundColor: '#14371f', alignSelf: 'flex-start' },
   bubbleText: { color: '#e2f2e8' },
 

@@ -23,24 +23,19 @@ const Onboarding2 = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor="#1E2500" />
-      
+
       {/* Background Image */}
-      <ImageBackground 
+      <ImageBackground
         source={require('../../assets/2.png')}
         style={styles.backgroundImage}
         resizeMode="cover"
       >
         {/* Dark Green Overlay */}
         <View style={styles.overlay}>
-          
-          {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.headerText}>Onboarding 2</Text>
-          </View>
-
-          {/* Content Container */}
           <View style={styles.contentWrapper}>
-            
+            {/* Rectangle Background */}
+            <View style={styles.rectangle} />
+
             {/* Main Title */}
             <View style={styles.titleContainer}>
               <Text style={styles.title}>3 Easy Steps !</Text>
@@ -48,7 +43,6 @@ const Onboarding2 = ({ navigation }) => {
 
             {/* Steps List */}
             <View style={styles.stepsContainer}>
-              
               {/* Step 1 */}
               <View style={styles.stepItem}>
                 <View style={styles.iconContainer}>
@@ -72,7 +66,6 @@ const Onboarding2 = ({ navigation }) => {
                 </View>
                 <Text style={styles.stepText}>Reuse or Recycle</Text>
               </View>
-
             </View>
 
             {/* Progress Dots */}
@@ -86,7 +79,6 @@ const Onboarding2 = ({ navigation }) => {
             <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
               <Text style={styles.nextButtonText}>NEXT</Text>
             </TouchableOpacity>
-
           </View>
         </View>
       </ImageBackground>
@@ -106,37 +98,28 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(30, 37, 0, 0.66)', // #1E2500 with 66% opacity
-  },
-  header: {
-    paddingTop: 60,
-    paddingHorizontal: 24,
-    marginBottom: 20,
-  },
-  headerText: {
-    fontSize: 18,
-    color: '#FFFFFF',
-    fontWeight: '400',
-    opacity: 0.7,
+    backgroundColor: 'rgba(30, 37, 0, 0.66)',
   },
   contentWrapper: {
     flex: 1,
     justifyContent: 'flex-end',
     paddingHorizontal: 24,
     paddingBottom: 80,
+    alignItems: 'center',
   },
   titleContainer: {
     marginBottom: 40,
-    alignItems: 'flex-start',
+    alignItems: 'center',
   },
   title: {
     fontSize: 36,
     color: '#FFFFFF',
     fontWeight: 'bold',
-    textAlign: 'left',
+    textAlign: 'center',
   },
   stepsContainer: {
     marginBottom: 48,
+    alignItems: 'center',
   },
   stepItem: {
     flexDirection: 'row',
@@ -158,6 +141,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#FFFFFF',
     fontWeight: '500',
+    textAlign: 'center',
   },
   dotsContainer: {
     flexDirection: 'row',
@@ -175,19 +159,33 @@ const styles = StyleSheet.create({
   activeDot: {
     backgroundColor: '#FFFFFF',
   },
+
   nextButton: {
-    backgroundColor: '#7CB342',
+    backgroundColor: '#809C13',
     paddingVertical: 16,
-    paddingHorizontal: 40,
+    paddingHorizontal: 50,
     borderRadius: 25,
     alignItems: 'center',
     marginHorizontal: 16,
   },
+  
   nextButtonText: {
     fontSize: 16,
     color: '#FFFFFF',
     fontWeight: '600',
     letterSpacing: 1,
+  },
+
+  rectangle: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: height * 0.5,
+    backgroundColor: '#1E2500',
+    opacity: 0.7,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
   },
 });
 

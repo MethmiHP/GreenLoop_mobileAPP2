@@ -144,7 +144,9 @@ export default function ProfileScreen({ navigation }) {
 
       <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
         <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-          <View style={{ width: 42 }} />
+          <TouchableOpacity onPress={() => navigation.navigate('HomeScreen')} style={styles.headerBtn}>
+            <Text style={styles.headerBtnTxt}>‹</Text>
+          </TouchableOpacity>
           <Text style={styles.headerTitle}>Profile</Text>
           <View style={{ width: 42 }} />
         </View>
@@ -198,6 +200,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
+  headerBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
+  headerBtnTxt: { color: '#fff', fontSize: 18, fontWeight: '900' },
   headerTitle: { color: '#ffffff', fontWeight: '800', fontSize: 18 },
   card: {
     backgroundColor: '#1E2500',

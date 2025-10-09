@@ -14,8 +14,10 @@ import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
 import { ImageBackground, StyleSheet as RNStyleSheet } from 'react-native';
 import { db } from '../../../firebase';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function EventsListScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -45,12 +47,12 @@ export default function EventsListScreen({ navigation }) {
         resizeMode="cover"
       />
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.hBtn}>
           <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Events</Text>
-        <View style={{ width: 22 }} /> 
+        <View style={{ width: 42 }} /> 
       </View>
 
       {/* Events List */}
@@ -91,18 +93,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   header: {
-    height: 56,
     backgroundColor: '#809C13',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
+    paddingBottom: 10,
   },
+  hBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
   headerTitle: {
     color: '#fff',
     fontSize: 20,
     fontFamily: 'serif',
-    fontWeight: '600',
+    fontWeight: '800',
+    textAlign: 'center',
+    flex: 1,
   },
   card: {
     flexDirection: 'row',

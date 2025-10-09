@@ -12,7 +12,7 @@ import {
   Linking,
   RefreshControl,
   Platform,
-  
+  ImageBackground,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { collection, getDocs, orderBy, query } from 'firebase/firestore';
@@ -21,10 +21,10 @@ import { db } from '../../firebase';
 const { width } = Dimensions.get('window');
 
 const BG = '#1E2500';
-const CARD = '#102a19';
+const CARD = '#1E2500';
 const SOFT = 'rgba(255,255,255,0.08)';
 const ACCENT = '#809C13';
-const CHIP_ACTIVE = '#1c4b31';
+const CHIP_ACTIVE = '#1E2500';
 const SUB = '#a7bfae';
 
 export default function RecycleCentersScreen({ navigation }) {
@@ -58,10 +58,15 @@ export default function RecycleCentersScreen({ navigation }) {
 
   return (
     <SafeAreaView edges={['bottom']} style={styles.safeRoot}>
-      <StatusBar barStyle="light-content" backgroundColor={BG} />
-      <View style={styles.bg}>
+      <StatusBar barStyle="light-content" backgroundColor="#809C13" />
+      <ImageBackground
+        source={require('../../assets/background_final.png')}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode="cover"
+      >
+        <View style={styles.bg}>
         {/* Header - padded for notch/Dynamic Island */}
-        <View style={[styles.header, { paddingTop: insets.top + 4 }]}>
+        <View style={[styles.header, { paddingTop: insets.top + 8 }]}> 
           <TouchableOpacity style={styles.circleBtn} onPress={() => navigation.goBack()}>
             <Text style={styles.iconTxt}>‹</Text>
           </TouchableOpacity>
@@ -98,7 +103,8 @@ export default function RecycleCentersScreen({ navigation }) {
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
           />
         )}
-      </View>
+        </View>
+      </ImageBackground>
     </SafeAreaView>
   );
 }
@@ -182,7 +188,7 @@ const pretty = (s) =>
 
 const styles = StyleSheet.create({
   safeRoot: { flex: 1, backgroundColor: BG },
-  bg: { flex: 1 },
+  bg: { flex: 1, backgroundColor: 'transparent' },
 
   header: {
     paddingBottom: 10,
@@ -200,9 +206,9 @@ const styles = StyleSheet.create({
     fontFamily: Platform.select({ ios: 'Georgia', android: 'serif' }),
   },
   circleBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     backgroundColor: SOFT,
     alignItems: 'center',
     justifyContent: 'center',
@@ -216,10 +222,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: SOFT,
     shadowColor: '#000',
-    shadowOpacity: 0.22,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 10,
   },
   cardTitle: { color: ACCENT, fontSize: 16, fontWeight: '900' },
   place: { color: SUB, marginTop: 2 },
@@ -242,7 +248,19 @@ const styles = StyleSheet.create({
 
   itemsTitle: { color: '#cfe6b2', fontWeight: '800', marginBottom: 6 },
   itemsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { backgroundColor: CHIP_ACTIVE, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16 },
+  chip: { 
+    backgroundColor: CHIP_ACTIVE, 
+    paddingHorizontal: 12, 
+    paddingVertical: 6, 
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: ACCENT,
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
   chipTxt: { color: '#eaf7de', fontWeight: '700' },
   noneTxt: { color: '#cfe6b2' },
 });

@@ -95,7 +95,7 @@ export default function CentersListScreen() {
     <SafeAreaView edges={['bottom']} style={styles.safeRoot}>
       <View style={styles.bg}>
         {/* Header (safe for notch) */}
-        <View style={[styles.header, { paddingTop: insets.top + 2 }]}>
+        <View style={[styles.header, { paddingTop: insets.top + 8 }]}> 
           <TouchableOpacity style={styles.circleBtn} onPress={() => navigation.goBack()}>
             <Text style={styles.iconTxt}>‹</Text>
           </TouchableOpacity>
@@ -214,14 +214,14 @@ const styles = StyleSheet.create({
   bgImg: { opacity: 0.28 },
 
   header: {
-    paddingBottom: 8,
+    paddingBottom: 10,
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#809C13',
   },
   circleBtn: {
-    width: 38, height: 38, borderRadius: 19,
+    width: 42, height: 42, borderRadius: 21,
     backgroundColor: SOFT, alignItems: 'center', justifyContent: 'center',
   },
   iconTxt: { color: '#e7f2d9', fontSize: 18, fontWeight: '900' },
