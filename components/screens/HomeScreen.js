@@ -1175,7 +1175,7 @@ export default function HomeScreen({ navigation, route }) {
                 <View style={[styles.progressBar, { width: `${progress * 100}%` }]} />
               </View>
               <Text style={styles.progressText}>
-                {basePoints}/{nextLevelPoints} points to next badge
+                {basePoints.toFixed(2)}/{nextLevelPoints} points to next badge
               </Text>
             </>
           )}
