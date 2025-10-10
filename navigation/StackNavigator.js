@@ -433,7 +433,7 @@ import CenterTabs from './CenterTabs'; // recycle-center tabs
 import RecycleFormScreen from '../components/screens/RecycleFormScreen';
 import SubmissionSummaryScreen from '../components/screens/SubmissionSummaryScreen';
 import CentersListScreen from '../components/screens/CentersListScreen';
-import ChatbotScreen from '../components/screens/ChatbotScreen';
+//import ChatbotScreen from '../components/screens/ChatbotScreen';
 import RecycleCentersScreen from '../components/screens/RecycleCentersScreen';
 
 import EventsListScreen from '../components/screens/Events/EventsListScreen';
@@ -446,6 +446,8 @@ import ForgotPasswordScreen from '../components/screens/ForgotPasswordScreen';
 import ProfileScreen from '../components/screens/ProfileScreen';
 
 import UserAnalyticsScreen from '../components/screens/Analytics/UserAnalyticsScreen';
+
+import ReuseChatScreen from '../components/screens/ReuseChatScreen';
 
 
 const Stack = createStackNavigator();
@@ -523,11 +525,11 @@ export default function StackNavigator() {
         <Stack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />
         
         <Stack.Screen name="CentersListScreen" component={CentersListScreen} />
-        <Stack.Screen
+        {/* <Stack.Screen
           name="ChatbotScreen"
           component={ChatbotScreen}
           options={{ headerShown: false }}
-        />
+        /> */}
         <Stack.Screen
           name="RecycleCentersScreen"
           component={RecycleCentersScreen}
@@ -554,6 +556,8 @@ export default function StackNavigator() {
           component={UserAnalyticsScreen}
           options={{ headerShown: false }}
         />
+
+<Stack.Screen name="ChatbotScreen" component={ReuseChatScreen} />
 
       </Stack.Navigator>
       </View>
