@@ -485,7 +485,27 @@ export default function SignupScreen({ navigation }) {
         await setDoc(doc(db, 'recycleCenters', cred.user.uid), centerDoc);
       }
 
-      navigation.replace('MainTabs');
+      // navigation.replace('MainTabs');
+      // Sign out so the app shows the login screen
+     await appAuth.signOut();
+
+     // Show success and go to Login
+     Alert.alert(
+       'Sign up successful',
+       'Your account was created. Please log in.',
+       [
+         {
+           text: 'OK',
+           onPress: () => {
+             // clear stack so user can’t go back to Signup
+             navigation.reset({
+              index: 0,
+               routes: [{ name: 'LoginScreen' }],
+             });
+           },
+         },
+     ],
+    );
     } catch (e) {
       Alert.alert('Signup failed', e.message);
     } finally {
