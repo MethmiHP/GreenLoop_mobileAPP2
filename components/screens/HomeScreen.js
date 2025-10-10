@@ -1042,7 +1042,7 @@ export default function HomeScreen({ navigation, route }) {
     try {
       await signOut(auth);
       setMenuOpen(false);
-      navigation.reset({ index: 0, routes: [{ name: "LaunchScreen" }] });
+      navigation.reset({ index: 0, routes: [{ name: "LoginScreen" }] });
     } catch (e) {
       Alert.alert("Error", e?.message || "Failed to log out. Please try again.");
     }

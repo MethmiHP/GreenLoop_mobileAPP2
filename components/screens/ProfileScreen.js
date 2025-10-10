@@ -17,6 +17,7 @@ export default function ProfileScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [role, setRole] = useState('customer'); // or 'center'
+  const homeRoute = role === 'center' ? 'CenterHome' : 'HomeScreen';
   const [form, setForm] = useState({
     displayName: '',
     firstName: '',
@@ -113,7 +114,11 @@ export default function ProfileScreen({ navigation }) {
         await updateProfile(auth.currentUser, { displayName: form.displayName, photoURL: form.photoURL || null });
       }
       Alert.alert('Saved', 'Profile updated successfully.');
-      navigation.goBack();
+      // navigation.goBack();
+      navigation.reset({
+               index: 0,
+           routes: [{ name: homeRoute }],
+          });
     } catch (e) {
       Alert.alert('Error', e?.message || 'Could not save profile.');
     } finally {
@@ -144,7 +149,9 @@ export default function ProfileScreen({ navigation }) {
 
       <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
         <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-          <TouchableOpacity onPress={() => navigation.navigate('HomeScreen')} style={styles.headerBtn}>
+          
+          {/* <TouchableOpacity onPress={() => navigation.navigate('HomeScreen')} style={styles.headerBtn}> */}
+          <TouchableOpacity onPress={() => navigation.navigate(homeRoute)} style={styles.headerBtn}>
             <Text style={styles.headerBtnTxt}>‹</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Profile</Text>
