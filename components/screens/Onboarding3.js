@@ -186,23 +186,71 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 30,
   },
 
-  contentWrapper: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: 24, paddingBottom: 80, alignItems: 'center' },
+  contentWrapper: { 
+    flex: 1, 
+    justifyContent: 'flex-end', 
+    paddingHorizontal: 24, 
+    paddingBottom: 80, 
+    alignItems: 'center' 
+  },
 
   titleContainer: { marginBottom: 24, alignItems: 'center' },
-  title: { fontSize: 36, color: '#FFFFFF', fontWeight: 'bold', textAlign: 'center', lineHeight: 44 },
+  title: { 
+    fontSize: 36, 
+    color: '#FFFFFF', 
+    fontWeight: 'bold', 
+    textAlign: 'center', 
+    lineHeight: 44 
+  },
 
   descriptionContainer: { marginBottom: 20, alignItems: 'center' },
-  description: { fontSize: 16, color: '#FFFFFF', textAlign: 'center', lineHeight: 22, fontWeight: '400' },
+  description: { 
+    fontSize: 16, 
+    color: '#FFFFFF', 
+    textAlign: 'center', 
+    lineHeight: 22, 
+    fontWeight: '400' 
+  },
 
   subDescriptionContainer: { marginBottom: 48, alignItems: 'center' },
-  subDescription: { fontSize: 14, color: '#FFFFFF', textAlign: 'center', lineHeight: 20, fontWeight: '400', opacity: 0.9 },
+  subDescription: { 
+    fontSize: 14, 
+    color: '#FFFFFF', 
+    textAlign: 'center', 
+    lineHeight: 20, 
+    fontWeight: '400', 
+    opacity: 0.9 
+  },
 
-  dotsContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginBottom: 32 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.4)', marginHorizontal: 4 },
+  dotsContainer: { 
+    flexDirection: 'row', 
+    justifyContent: 'center', 
+    alignItems: 'center', 
+    marginBottom: 32 
+  },
+  dot: { 
+    width: 8, 
+    height: 8, 
+    borderRadius: 4, 
+    backgroundColor: 'rgba(255,255,255,0.4)', 
+    marginHorizontal: 4 
+  },
   activeDot: { backgroundColor: '#FFFFFF' },
 
-  beginButton: { backgroundColor: '#809C13', paddingVertical: 16, paddingHorizontal: 40, borderRadius: 25, alignItems: 'center', marginHorizontal: 16 },
-  beginButtonText: { fontSize: 16, color: '#FFFFFF', fontWeight: '600', letterSpacing: 1 },
+  beginButton: { 
+    backgroundColor: '#809C13',
+    paddingVertical: 16,
+    width: width * 0.8, // Increased button width (80% of screen width)
+    borderRadius: 25,
+    alignItems: 'center',
+    marginHorizontal: 16,
+  },
+  beginButtonText: { 
+    fontSize: 16, 
+    color: '#FFFFFF', 
+    fontWeight: '600', 
+    letterSpacing: 1 
+  },
 });
 
 export default Onboarding3;
