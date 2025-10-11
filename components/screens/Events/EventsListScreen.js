@@ -15,6 +15,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { collection, query, orderBy, getDocs } from 'firebase/firestore';
 import { db } from '../../../firebase';
+import { Ionicons } from '@expo/vector-icons'; // For arrow icon
 
 const BG = '#1E2500';
 const CARD = '#1E2500';
@@ -36,7 +37,7 @@ export default function EventsListScreen({ navigation }) {
       const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       setEvents(list);
     } catch (error) {
-      console.error("Error fetching events:", error);
+      console.error('Error fetching events:', error);
     } finally {
       setLoading(false);
     }
@@ -83,14 +84,15 @@ export default function EventsListScreen({ navigation }) {
                 <Text style={{ color: '#eaf7de', fontWeight: '800', marginBottom: 6 }}>
                   No events found
                 </Text>
-                <Text style={{ color: SUB }}>
-                  There aren’t any events available yet.
-                </Text>
+                <Text style={{ color: SUB }}>There aren’t any events available yet.</Text>
               </View>
             </View>
           ) : (
             <FlatList
-              contentContainerStyle={{ padding: 14, paddingBottom: insets.bottom + 24 }}
+              contentContainerStyle={{
+                padding: 16,
+                paddingBottom: insets.bottom + 40,
+              }}
               data={events}
               keyExtractor={(item) => item.id}
               refreshControl={
@@ -99,27 +101,27 @@ export default function EventsListScreen({ navigation }) {
               renderItem={({ item }) => (
                 <TouchableOpacity
                   style={styles.card}
-                  onPress={() =>
-                    navigation.navigate('EventDetailScreen', { event: item })
-                  }
+                  activeOpacity={0.8}
+                  onPress={() => navigation.navigate('EventDetailScreen', { event: item })}
                 >
-                  <View style={{ marginBottom: 6 }}>
-                    <Text style={styles.cardTitle}>{item.title || 'Untitled Event'}</Text>
-                    {item.date ? (
-                      <Text style={styles.place}>📆 {item.date}</Text>
-                    ) : null}
+                  <View style={styles.cardContent}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.cardTitle}>
+                        {item.title || 'Untitled Event'}
+                      </Text>
+                      {(item.dateStr || item.time) && (
+                        <Text style={styles.place}>
+                          📆 {item.dateStr || 'No date'}  🕒 {item.time || 'No time'}
+                        </Text>
+                      )}
+                    </View>
+
+                    {/* Arrow icon */}
+                    <Ionicons name="chevron-forward" size={24} color={ACCENT} />
                   </View>
-
-                  <Text style={styles.description}>
-                    {item.description || 'No description provided.'}
-                  </Text>
-
-                  {item.location ? (
-                    <Text style={styles.place}>📍 {item.location}</Text>
-                  ) : null}
                 </TouchableOpacity>
               )}
-              ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+              ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
             />
           )}
         </View>
@@ -144,8 +146,8 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     color: '#eaf7de',
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 22,
+    fontWeight: '900',
     fontFamily: Platform.select({ ios: 'Georgia', android: 'serif' }),
   },
   circleBtn: {
@@ -160,18 +162,28 @@ const styles = StyleSheet.create({
 
   card: {
     backgroundColor: CARD,
-    borderRadius: 18,
-    padding: 14,
+    borderRadius: 22,
+    padding: 20,
     borderWidth: 1,
     borderColor: SOFT,
     shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
+    shadowOpacity: 0.4,
+    shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
-    elevation: 10,
+    elevation: 12,
   },
-  cardTitle: { color: ACCENT, fontSize: 16, fontWeight: '900' },
-  description: { color: '#d6ead7', fontSize: 13, marginTop: 4, marginBottom: 4 },
-  place: { color: SUB, marginTop: 2 },
+  cardContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  cardTitle: {
+    color: ACCENT,
+    fontSize: 18,
+    fontWeight: '900',
+  },
+  place: {
+    color: SUB,
+    marginTop: 6,
+    fontSize: 14,
+  },
 });
-
