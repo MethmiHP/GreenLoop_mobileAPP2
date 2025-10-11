@@ -1,107 +1,189 @@
-EventDetailScreen.js
-
+// components/screens/EventDetailScreen.js
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ImageBackground } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons'; // expo install @expo/vector-icons
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  ImageBackground,
+  StatusBar,
+  Platform,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+
+const BG = '#1E2500';
+const CARD = '#1E2500';
+const SOFT = 'rgba(255,255,255,0.08)';
+const ACCENT = '#809C13';
+const SUB = '#a7bfae';
 
 export default function EventDetailScreen({ route }) {
   const { event } = route.params;
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
 
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaView edges={['bottom']} style={styles.safeRoot}>
+      <StatusBar barStyle="light-content" backgroundColor={ACCENT} />
       <ImageBackground
         source={require('../../../assets/background_final.png')}
         style={StyleSheet.absoluteFillObject}
         resizeMode="cover"
-      />
-      {/* Top bar */}
-      <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#fff" />
-        </TouchableOpacity>
-        <Text style={styles.header}>Events</Text>
-        <Ionicons name="notifications-outline" size={24} color="#fff" />
-      </View>
+      >
+        <View style={styles.bg}>
+          {/* Header */}
+          <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+            <TouchableOpacity
+              style={styles.circleBtn}
+              onPress={() => navigation.goBack()}
+            >
+              <Text style={styles.iconTxt}>‹</Text>
+            </TouchableOpacity>
 
-      <ScrollView contentContainerStyle={styles.container}>
-        {/* Title */}
-        <Text style={styles.title}>{event.title}</Text>
+            <Text style={styles.headerTitle}>Event Details</Text>
 
-        {/* Description */}
-        <Text style={styles.description}>
-          {event.description ||
-            'No description available. Join us to create a cleaner, greener environment!'}
-        </Text>
+            <View style={styles.circleBtn}>
+              <Text style={styles.iconTxt}>📅</Text>
+            </View>
+          </View>
 
-        {/* Details */}
-        <View style={styles.detailRow}>
-          <Ionicons name="calendar-outline" size={22} color="#fff" style={styles.icon} />
-          <Text style={styles.detailText}>Date : {event.dateStr}</Text>
+          {/* Scrollable content */}
+          <ScrollView
+            contentContainerStyle={{
+              padding: 18,
+              paddingBottom: insets.bottom + 24,
+            }}
+          >
+            <View style={styles.card}>
+              {/* Title */}
+              <Text style={styles.title}>
+                {event.title || 'Untitled Event'}
+              </Text>
+
+              {/* Description */}
+              <Text style={styles.description}>
+                {event.description ||
+                  'No description available. Join us to create a cleaner, greener environment!'}
+              </Text>
+
+              {/* Event details */}
+              <View style={styles.detailRow}>
+                <Ionicons
+                  name="calendar-outline"
+                  size={20}
+                  color="#eaf7de"
+                  style={styles.icon}
+                />
+                <Text style={styles.detailText}>
+                  Date: {event.dateStr || '—'}
+                </Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Ionicons
+                  name="time-outline"
+                  size={20}
+                  color="#eaf7de"
+                  style={styles.icon}
+                />
+                <Text style={styles.detailText}>
+                  Time: {event.time || '—'}
+                </Text>
+              </View>
+
+              <View style={styles.detailRow}>
+                <Ionicons
+                  name="location-outline"
+                  size={20}
+                  color="#eaf7de"
+                  style={styles.icon}
+                />
+                <Text style={styles.detailText}>
+                  Location: {event.locationName || '—'}
+                </Text>
+              </View>
+
+              {/* Optional field: organizer */}
+              {event.organizer ? (
+                <View style={styles.detailRow}>
+                  <Ionicons
+                    name="person-outline"
+                    size={20}
+                    color="#eaf7de"
+                    style={styles.icon}
+                  />
+                  <Text style={styles.detailText}>
+                    Organizer: {event.organizer}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          </ScrollView>
         </View>
-
-        <View style={styles.detailRow}>
-          <Ionicons name="location-outline" size={22} color="#fff" style={styles.icon} />
-          <Text style={styles.detailText}>
-            Location : {event.locationName || '—'}
-          </Text>
-        </View>
-
-        <View style={styles.detailRow}>
-          <Ionicons name="time-outline" size={22} color="#fff" style={styles.icon} />
-          <Text style={styles.detailText}>Time : {event.time || '—'}</Text>
-        </View>
-      </ScrollView>
+      </ImageBackground>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
-  topBar: {
+  safeRoot: { flex: 1, backgroundColor: BG },
+  bg: { flex: 1, backgroundColor: 'transparent' },
+
+  // Header
+  header: {
+    paddingBottom: 10,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#809C13',
+    backgroundColor: ACCENT,
   },
-  header: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  container: {
-    paddingHorizontal: 20,
-    paddingBottom: 40,
-  },
-  title: {
-    fontSize: 22,
+  headerTitle: {
+    flex: 1,
+    textAlign: 'center',
+    color: '#eaf7de',
+    fontSize: 20,
     fontWeight: '800',
-    color: '#fff',
-    marginBottom: 16,
+    fontFamily: Platform.select({ ios: 'Georgia', android: 'serif' }),
   },
+  circleBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: SOFT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconTxt: { color: '#eaf7de', fontSize: 18, fontWeight: '900' },
+
+  // Card
+  card: {
+    backgroundColor: CARD,
+    borderRadius: 18,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: SOFT,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 10,
+  },
+  title: { color: ACCENT, fontSize: 20, fontWeight: '900', marginBottom: 10 },
   description: {
-    fontSize: 15,
-    color: '#fff',
+    color: '#d6ead7',
+    fontSize: 14,
     lineHeight: 22,
-    marginBottom: 20,
+    marginBottom: 18,
   },
+
   detailRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginVertical: 8,
+    marginVertical: 6,
   },
-  icon: {
-    marginRight: 10,
-  },
-  detailText: {
-    fontSize: 16,
-    color: '#fff',
-  },
+  icon: { marginRight: 10 },
+  detailText: { color: '#eaf7de', fontSize: 15 },
 });
