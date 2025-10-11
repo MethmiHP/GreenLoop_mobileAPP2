@@ -902,6 +902,655 @@
 
 
 
+// // components/screens/HomeScreen.js
+// import React, { useEffect, useState, useCallback } from "react";
+// import {
+//   View, Text, StyleSheet, TouchableOpacity, Dimensions, ScrollView,
+//   Platform, Alert, StatusBar, ImageBackground
+// } from "react-native";
+// import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+// import { onAuthStateChanged, signOut } from "firebase/auth";
+// import {
+//   doc, getDoc, collection, query, orderBy, limit, onSnapshot,
+//   where, getCountFromServer
+// } from "firebase/firestore";
+// import { auth, db } from "../../firebase";
+
+// const { width } = Dimensions.get("window");
+// const BG = "#1E2500";
+// const CARD = "#1E2500";
+// const SOFT = "rgba(255,255,255,0.08)";
+// const ACCENT = "#809C13";
+// const TEXT_SUB = "#a7bfae";
+// const HIT = { top: 12, bottom: 12, left: 12, right: 12 };
+
+// const BADGE_ICONS = {
+//   "Beginner Recycler": "♻️",
+//   "Eco Learner": "🌱",
+//   "Eco Star": "⭐",
+//   "Earth Champion": "🏆",
+// };
+
+// export default function HomeScreen({ navigation, route }) {
+//   const insets = useSafeAreaInsets();
+
+//   const [userInfo, setUserInfo] = useState(null);
+//   const [role, setRole] = useState(null);
+//   const [profile, setProfile] = useState(null);
+//   const [menuOpen, setMenuOpen] = useState(false);
+//   const [flash, setFlash] = useState(null);
+//   const [eventsPreview, setEventsPreview] = useState([]);
+//   const [totalRecycles, setTotalRecycles] = useState(0);
+
+//   // Flash only
+//   useEffect(() => {
+//     let tFlash;
+//     if (route?.params?.flash) {
+//       setFlash(route.params.flash);
+//       tFlash = setTimeout(() => setFlash(null), 8000);
+//       navigation.setParams({ flash: undefined, addPoints: undefined });
+//     }
+//     return () => { if (tFlash) clearTimeout(tFlash); };
+//   }, [route?.params?.flash, navigation]);
+
+//   // Count recycle forms
+//   const refreshRecycleCount = useCallback(async (uid) => {
+//     try {
+//       if (!uid) return;
+//       const q1 = query(collection(db, "recycleForms"), where("uid", "==", uid));
+//       const snap1 = await getCountFromServer(q1);
+//       let count = snap1.data().count || 0;
+
+//       if (count === 0) {
+//         const q2 = query(collection(db, "recycleForms"), where("userId", "==", uid));
+//         const snap2 = await getCountFromServer(q2);
+//         count = Math.max(count, snap2.data().count || 0);
+//       }
+
+//       setTotalRecycles(count);
+//     } catch (e) {
+//       console.log("[Home] recycle count error:", e?.code, e?.message);
+//     }
+//   }, []);
+
+//   // Auth + live profile
+//   useEffect(() => {
+//     let unsubscribeUser;
+
+//     const unsub = onAuthStateChanged(auth, async (u) => {
+//       if (!u) {
+//         setUserInfo(null);
+//         setRole(null);
+//         setProfile(null);
+//         setTotalRecycles(0);
+//         return;
+//       }
+
+//       setUserInfo({ uid: u.uid, email: u.email, displayName: u.displayName || "" });
+
+//       const userRef = doc(db, "users", u.uid);
+//       const centerRef = doc(db, "recycleCenters", u.uid);
+
+//       unsubscribeUser = onSnapshot(userRef, async (userSnap) => {
+//         if (userSnap.exists()) {
+//           const user = userSnap.data();
+//           const r = user?.role ?? "customer";
+//           setRole(r);
+
+//           if (r === "center") {
+//             const centerSnap = await getDoc(centerRef);
+//             setProfile(centerSnap.exists() ? centerSnap.data() : user);
+//           } else {
+//             setProfile(user);
+//           }
+//         } else {
+//           const centerSnap = await getDoc(centerRef);
+//           if (centerSnap.exists()) {
+//             setRole("center");
+//             setProfile(centerSnap.data());
+//           } else {
+//             setRole("customer");
+//             setProfile(null);
+//           }
+//         }
+//       });
+//     });
+
+//     return () => {
+//       unsub();
+//       unsubscribeUser && unsubscribeUser();
+//     };
+//   }, []);
+
+//   useEffect(() => {
+//     if (userInfo?.uid) {
+//       refreshRecycleCount(userInfo.uid);
+//     }
+//   }, [userInfo?.uid, profile?.points, refreshRecycleCount]);
+
+//   // Recent events preview
+//   useEffect(() => {
+//     const q = query(collection(db, "events"), orderBy("createdAt", "desc"), limit(4));
+//     const unsub = onSnapshot(q, (snap) => {
+//       const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+//       setEventsPreview(items);
+//     });
+//     return () => unsub();
+//   }, []);
+
+//   const handleLogout = async () => {
+//     try {
+//       await signOut(auth);
+//       setMenuOpen(false);
+//       navigation.reset({ index: 0, routes: [{ name: "LoginScreen" }] });
+//     } catch (e) {
+//       Alert.alert("Error", e?.message || "Failed to log out. Please try again.");
+//     }
+//   };
+
+//   const displayName =
+//     profile?.firstName?.trim()
+//       ? `${profile.firstName} ${profile?.lastName || ""}`.trim()
+//       : userInfo?.displayName || "there";
+
+//   function getUserLevelByPoints(p) {
+//     if (p >= 100) return "Earth Champion";
+//     if (p >= 50) return "Eco Star";
+//     if (p >= 20) return "Eco Learner";
+//     return "Beginner Recycler";
+//   }
+
+//   const basePoints = Number(profile?.points ?? 0);
+//   const userLevel = getUserLevelByPoints(basePoints);
+
+//   const levelThresholds = {
+//     "Beginner Recycler": 20,
+//     "Eco Learner": 50,
+//     "Eco Star": 100,
+//     "Earth Champion": 100,
+//   };
+//   const nextLevelPoints = levelThresholds[userLevel] || 0;
+//   const progress = Math.min(nextLevelPoints ? basePoints / nextLevelPoints : 1, 1);
+
+//   const openRecycleForm = () => navigation.navigate("RecycleFormScreen");
+//   const goCenters = () => navigation.navigate("RecycleCentersScreen");
+//   const goChatbot = () => navigation.navigate("ChatbotScreen");
+//   const goProfile = () => navigation.navigate("ProfileScreen");
+
+//   const MenuItem = ({ label, icon, onPress, isDivider = false, isLogout = false }) => {
+//     if (isDivider) {
+//       return <View style={styles.menuDivider} />;
+//     }
+    
+//     return (
+//       <TouchableOpacity 
+//         style={[styles.menuItem, isLogout && styles.menuItemLogout]} 
+//         onPress={onPress} 
+//         hitSlop={HIT}
+//         activeOpacity={0.7}
+//       >
+//         <View style={styles.menuIconContainer}>
+//           <Text style={[styles.menuIcon, isLogout && styles.menuIconLogout]}>{icon}</Text>
+//         </View>
+//         <Text style={[styles.menuText, isLogout && styles.menuTextLogout]}>{label}</Text>
+//         <Text style={[styles.menuArrow, isLogout && { opacity: 0 }]}>›</Text>
+//       </TouchableOpacity>
+//     );
+//   };
+
+//   function EventCard({ title, onPress }) {
+//     return (
+//       <TouchableOpacity style={styles.eventCard} onPress={onPress} hitSlop={HIT}>
+//         <View style={styles.eventImage}>
+//           <Text style={{ fontSize: 18 }}>🌿</Text>
+//         </View>
+//         <Text style={styles.eventTitle}>{title}</Text>
+//       </TouchableOpacity>
+//     );
+//   }
+
+//   return (
+//     <SafeAreaView style={[styles.safeRoot, { paddingTop: 0 }]} edges={["left", "right"]}>
+//       <StatusBar barStyle="light-content" backgroundColor="#809C13" />
+
+//       <ImageBackground
+//         source={require("../../assets/background_final.png")}
+//         style={StyleSheet.absoluteFillObject}
+//         resizeMode="cover"
+//       />
+
+//       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+//         <TouchableOpacity style={styles.circleBtn} onPress={() => setMenuOpen(true)} hitSlop={HIT}>
+//           <Text style={styles.iconTxt}>≡</Text>
+//         </TouchableOpacity>
+
+//         <Text style={styles.brand}>GreenLoop</Text>
+
+//         <TouchableOpacity
+//           style={styles.circleBtn}
+//           onPress={() => navigation.navigate("Notifications")}
+//           hitSlop={HIT}
+//         >
+//           <Text style={styles.iconTxt}>🔔</Text>
+//         </TouchableOpacity>
+//       </View>
+
+//       {flash && (
+//         <View style={styles.flashWrap}>
+//           <View style={styles.flashBadge}><Text style={{ fontSize: 14 }}>✅</Text></View>
+//           <View style={{ flex: 1 }}>
+//             <Text style={styles.flashTitle}>{flash.title || "Success"}</Text>
+//             {!!flash.message && <Text style={styles.flashMsg}>{flash.message}</Text>}
+//           </View>
+//           <TouchableOpacity onPress={() => setFlash(null)} hitSlop={HIT}>
+//             <Text style={styles.flashClose}>✕</Text>
+//           </TouchableOpacity>
+//         </View>
+//       )}
+
+//       <ScrollView contentContainerStyle={{ paddingBottom: 28 }}>
+//         <View style={[styles.card, { marginTop: 6 }]}>
+//           <Text style={styles.welcomeLine}>
+//             Welcome <Text style={{ color: "#eaf7de", fontWeight: "900" }}>{displayName}</Text>
+//           </Text>
+//           <Text style={styles.tagline}>
+//             Recycle your <Text style={{ color: "#eaf7de", fontWeight: "800" }}>Eco Waste</Text> & Earn Coins
+//           </Text>
+
+//           <View style={styles.ctaBanner}>
+//             <Text style={styles.ctaText}>Turn Waste Into Wonder — Recycle Today!</Text>
+//             <TouchableOpacity style={styles.ctaBtn} onPress={openRecycleForm}>
+//               <Text style={styles.ctaBtnTxt}>Recycle Form</Text>
+//             </TouchableOpacity>
+//           </View>
+//         </View>
+
+//         <View style={[styles.pointsCard]}>
+//           <Text style={styles.pointsTitle}>🌿 Your Eco Score</Text>
+//           <Text style={styles.pointsValue}>{basePoints.toFixed(1)} pts</Text>
+//           <Text style={styles.badge}>{BADGE_ICONS[userLevel] || "♻️"} {userLevel}</Text>
+//           {userLevel !== "Earth Champion" && nextLevelPoints > 0 && (
+//             <>
+//               <View style={styles.progressContainer}>
+//                 <View style={[styles.progressBar, { width: `${progress * 100}%` }]} />
+//               </View>
+//               <Text style={styles.progressText}>
+//                 {basePoints.toFixed(2)}/{nextLevelPoints} points to next badge
+//               </Text>
+//             </>
+//           )}
+//         </View>
+
+//         <View style={[styles.sectionRow, { marginTop: 12 }]}>
+//           <Text style={styles.sectionTitle}>Analytics</Text>
+//           <TouchableOpacity onPress={() => navigation.navigate("UserAnalyticsScreen")} hitSlop={HIT}>
+//             <Text style={styles.sectionLink}>View all</Text>
+//           </TouchableOpacity>
+//         </View>
+
+//         <View style={[styles.card, { marginTop: 8 }]}>
+//           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+//             <View style={{ alignItems: "center", flex: 1 }}>
+//               <Text style={{ color: "#fff", fontWeight: "900", fontSize: 18 }}>{totalRecycles}</Text>
+//               <Text style={{ color: TEXT_SUB, fontWeight: "700", fontSize: 12 }}>Total Recycles</Text>
+//             </View>
+//             <View style={{ alignItems: "center", flex: 1 }}>
+//               <Text style={{ color: "#fff", fontWeight: "900", fontSize: 18 }}>
+//                 {Number(profile?.points ?? 0).toFixed(1)}
+//               </Text>
+//               <Text style={{ color: TEXT_SUB, fontWeight: "700", fontSize: 12 }}>Earned Points</Text>
+//             </View>
+//             <View style={{ alignItems: "center", flex: 1 }}>
+//               <Text style={{ color: "#fff", fontWeight: "900", fontSize: 18 }}>
+//                 {BADGE_ICONS[
+//                   (profile?.points != null)
+//                     ? (profile.points >= 100 ? 'Earth Champion'
+//                       : profile.points >= 50 ? 'Eco Star'
+//                       : profile.points >= 20 ? 'Eco Learner'
+//                       : 'Beginner Recycler')
+//                     : 'Beginner Recycler'
+//                 ]}
+//               </Text>
+//               <Text style={{ color: TEXT_SUB, fontWeight: "700", fontSize: 12 }}>Current Badge</Text>
+//             </View>
+//           </View>
+//         </View>
+
+//         <View style={[styles.sectionRow, { marginTop: 12 }]}>
+//           <Text style={styles.sectionTitle}>Events</Text>
+//           <TouchableOpacity onPress={() => navigation.navigate("EventsListScreen")} hitSlop={HIT}>
+//             <Text style={styles.sectionLink}>View all</Text>
+//           </TouchableOpacity>
+//         </View>
+
+//         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16 }}>
+//           {eventsPreview.length === 0 ? (
+//             <>
+//               <EventCard title="Recycle Day" onPress={() => navigation.navigate("EventsListScreen")} />
+//               <View style={{ width: 12 }} />
+//               <EventCard title="Zero-waste" onPress={() => navigation.navigate("EventsListScreen")} />
+//             </>
+//           ) : (
+//             eventsPreview.map((ev) => (
+//               <View key={ev.id} style={{ marginRight: 12 }}>
+//                 <EventCard title={ev.title} onPress={() => navigation.navigate("EventDetailScreen", { event: ev })} />
+//               </View>
+//             ))
+//           )}
+//         </ScrollView>
+//       </ScrollView>
+
+//       {/* Professional Side Menu */}
+//       {menuOpen && (
+//         <View style={styles.menuOverlay}>
+//           <View style={[styles.menuLeft, { paddingTop: insets.top }]}>
+//             {/* Menu Header with User Info */}
+//             <View style={styles.menuHeader}>
+//               <View style={styles.userAvatarContainer}>
+//                 <View style={styles.userAvatar}>
+//                   <Text style={styles.userAvatarText}>
+//                     {displayName.charAt(0).toUpperCase()}
+//                   </Text>
+//                 </View>
+//               </View>
+//               <Text style={styles.userName} numberOfLines={1}>{displayName}</Text>
+//               <Text style={styles.userEmail} numberOfLines={1}>
+//                 {userInfo?.email || "user@greenloop.com"}
+//               </Text>
+//               <View style={styles.userBadgeContainer}>
+//                 <Text style={styles.userBadgeIcon}>{BADGE_ICONS[userLevel] || "♻️"}</Text>
+//                 <Text style={styles.userBadgeText}>{userLevel}</Text>
+//               </View>
+//             </View>
+
+//             {/* Menu Items */}
+//             <ScrollView 
+//               style={styles.menuScrollView}
+//               showsVerticalScrollIndicator={false}
+//             >
+//               <View style={styles.menuSection}>
+//                 <Text style={styles.menuSectionTitle}>MAIN</Text>
+//                 <MenuItem label="Home" icon="🏠" onPress={() => setMenuOpen(false)} />
+//                 <MenuItem label="Profile" icon="👤" onPress={() => { setMenuOpen(false); navigation.navigate("ProfileScreen"); }} />
+//                 <MenuItem label="Recycle Form" icon="🧾" onPress={() => { setMenuOpen(false); openRecycleForm(); }} />
+//               </View>
+
+//               <View style={styles.menuSection}>
+//                 <Text style={styles.menuSectionTitle}>EXPLORE</Text>
+//                 <MenuItem label="Recycle Centers" icon="🏢" onPress={() => { setMenuOpen(false); navigation.navigate("RecycleCentersScreen"); }} />
+//                 <MenuItem label="AI Reuse Ideas" icon="🤖" onPress={() => { setMenuOpen(false); navigation.navigate("ChatbotScreen"); }} />
+//                 <MenuItem label="Events" icon="📅" onPress={() => { setMenuOpen(false); navigation.navigate("EventsListScreen"); }} />
+//               </View>
+
+//               {role === "center" && (
+//                 <View style={styles.menuSection}>
+//                   <Text style={styles.menuSectionTitle}>CENTER</Text>
+//                   <MenuItem
+//                     label="Manage Events"
+//                     icon="🛠️"
+//                     onPress={() => {
+//                       setMenuOpen(false);
+//                       navigation.navigate("ManageEventsScreen");
+//                     }}
+//                   />
+//                 </View>
+//               )}
+
+//               <View style={styles.menuSection}>
+//                 <MenuItem label="Log Out" icon="↩️" onPress={handleLogout} isLogout={true} />
+//               </View>
+//             </ScrollView>
+
+//             {/* Footer */}
+//             <View style={styles.menuFooter}>
+//               <Text style={styles.menuFooterText}>GreenLoop v1.0</Text>
+//               <Text style={styles.menuFooterSubtext}>Recycle • Reuse • Reduce</Text>
+//             </View>
+//           </View>
+
+//           {/* Tap outside to close */}
+//           <TouchableOpacity 
+//             style={{ flex: 1 }} 
+//             onPress={() => setMenuOpen(false)}
+//             activeOpacity={1}
+//           />
+//         </View>
+//       )}
+//     </SafeAreaView>
+//   );
+// }
+
+// const styles = StyleSheet.create({
+//   safeRoot: { flex: 1, backgroundColor: BG },
+
+//   header: {
+//     paddingBottom: 10,
+//     paddingHorizontal: 16,
+//     flexDirection: "row",
+//     alignItems: "center",
+//     backgroundColor: "#809C13",
+//   },
+//   brand: {
+//     flex: 1,
+//     textAlign: "center",
+//     color: "#eaf7de",
+//     fontSize: 20,
+//     fontWeight: "800",
+//     fontFamily: Platform.select({ ios: "Georgia", android: "serif" }),
+//   },
+//   circleBtn: {
+//     width: 42, height: 42, borderRadius: 21,
+//     backgroundColor: SOFT, alignItems: "center", justifyContent: "center",
+//   },
+//   iconTxt: { color: "#eaf7de", fontSize: 18, fontWeight: "900" },
+
+//   card: {
+//     marginHorizontal: 16, padding: 14, borderRadius: 18, backgroundColor: CARD,
+//     borderWidth: 1, borderColor: SOFT, shadowColor: "#000", shadowOpacity: 0.22,
+//     shadowRadius: 10, shadowOffset: { width: 0, height: 8 }, elevation: 8,
+//   },
+
+//   welcomeLine: { color: "#cfe6b2", fontWeight: "700" },
+//   tagline: { color: "#cfe6b2", marginTop: 2 },
+
+//   ctaBanner: { marginTop: 10, borderRadius: 14, padding: 12, backgroundColor: "#1E2500", borderWidth: 1, borderColor: SOFT },
+//   ctaText: { color: "#cfe6b2", marginBottom: 10 },
+//   ctaBtn: { alignSelf: "flex-start", paddingHorizontal: 14, paddingVertical: 10, backgroundColor: ACCENT, borderRadius: 12 },
+//   ctaBtnTxt: { color: "#0b1d12", fontWeight: "900", letterSpacing: 0.4 },
+
+//   pointsCard: { backgroundColor: "#1E2500", padding: 16, borderRadius: 12, margin: 16 },
+//   pointsTitle: { fontSize: 18, color: "#87a60d", fontWeight: "bold" },
+//   pointsValue: { fontSize: 36, color: "#fff", fontWeight: "bold", marginVertical: 4 },
+//   badge: { fontSize: 20, color: "#cbd5e1", fontWeight: "600", marginBottom: 8 },
+
+//   progressContainer: { height: 8, backgroundColor: "#374151", borderRadius: 4, overflow: "hidden", marginVertical: 8 },
+//   progressBar: { height: 8, backgroundColor: "#87a60d" },
+//   progressText: { color: "#cbd5e1", fontSize: 12 },
+
+//   sectionRow: { marginTop: 6, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+//   sectionTitle: { color: "#eaf7de", fontWeight: "900" },
+//   sectionLink: { color: TEXT_SUB, fontWeight: "700" },
+
+//   eventCard: { backgroundColor: CARD, borderRadius: 16, padding: 12, width: width * 0.4, borderWidth: 1, borderColor: SOFT },
+//   eventImage: { height: 80, borderRadius: 12, backgroundColor: "#2a3510", alignItems: "center", justifyContent: "center", marginBottom: 8 },
+//   eventTitle: { color: "#fff", fontWeight: "700" },
+
+//   // Professional Sidebar Styles
+//   menuOverlay: {
+//     ...StyleSheet.absoluteFillObject,
+//     flexDirection: "row",
+//     backgroundColor: "rgba(0,0,0,0.6)",
+//   },
+//   menuLeft: {
+//     width: width * 0.78,
+//     height: "100%",
+//     backgroundColor: "#0a0f05",
+//     shadowColor: "#000",
+//     shadowOpacity: 0.5,
+//     shadowRadius: 12,
+//     shadowOffset: { width: 4, height: 0 },
+//     elevation: 16,
+//   },
+//   menuHeader: {
+//     paddingHorizontal: 20,
+//     paddingVertical: 24,
+//     borderBottomWidth: 1,
+//     borderBottomColor: "rgba(255,255,255,0.06)",
+//     backgroundColor: "rgba(128,156,19,0.08)",
+//   },
+//   userAvatarContainer: {
+//     alignItems: "center",
+//     marginBottom: 16,
+//   },
+//   userAvatar: {
+//     width: 72,
+//     height: 72,
+//     borderRadius: 36,
+//     backgroundColor: "#809C13",
+//     alignItems: "center",
+//     justifyContent: "center",
+//     borderWidth: 3,
+//     borderColor: "rgba(128,156,19,0.3)",
+//   },
+//   userAvatarText: {
+//     fontSize: 32,
+//     fontWeight: "900",
+//     color: "#eaf7de",
+//   },
+//   userName: {
+//     fontSize: 20,
+//     fontWeight: "800",
+//     color: "#eaf7de",
+//     textAlign: "center",
+//     marginBottom: 4,
+//   },
+//   userEmail: {
+//     fontSize: 13,
+//     color: "#8a9d7a",
+//     textAlign: "center",
+//     marginBottom: 12,
+//   },
+//   userBadgeContainer: {
+//     flexDirection: "row",
+//     alignItems: "center",
+//     justifyContent: "center",
+//     backgroundColor: "rgba(128,156,19,0.15)",
+//     paddingHorizontal: 14,
+//     paddingVertical: 6,
+//     borderRadius: 20,
+//     alignSelf: "center",
+//     borderWidth: 1,
+//     borderColor: "rgba(128,156,19,0.3)",
+//   },
+//   userBadgeIcon: {
+//     fontSize: 16,
+//     marginRight: 6,
+//   },
+//   userBadgeText: {
+//     fontSize: 13,
+//     fontWeight: "700",
+//     color: "#b8d18c",
+//   },
+//   menuScrollView: {
+//     flex: 1,
+//   },
+//   menuSection: {
+//     paddingTop: 8,
+//     paddingBottom: 4,
+//   },
+//   menuSectionTitle: {
+//     fontSize: 11,
+//     fontWeight: "800",
+//     color: "#5a6b4a",
+//     paddingHorizontal: 20,
+//     paddingTop: 16,
+//     paddingBottom: 8,
+//     letterSpacing: 1.2,
+//   },
+//   menuItem: {
+//     flexDirection: "row",
+//     alignItems: "center",
+//     paddingVertical: 14,
+//     paddingHorizontal: 20,
+//     marginHorizontal: 8,
+//     borderRadius: 10,
+//     backgroundColor: "transparent",
+//   },
+//   menuItemLogout: {
+//     backgroundColor: "rgba(220,38,38,0.08)",
+//     borderWidth: 1,
+//     borderColor: "rgba(220,38,38,0.2)",
+//     marginTop: 8,
+//   },
+//   menuIconContainer: {
+//     width: 40,
+//     height: 40,
+//     borderRadius: 10,
+//     backgroundColor: "rgba(128,156,19,0.12)",
+//     alignItems: "center",
+//     justifyContent: "center",
+//     marginRight: 14,
+//   },
+//   menuIcon: {
+//     fontSize: 20,
+//   },
+//   menuIconLogout: {
+//     fontSize: 18,
+//   },
+//   menuText: {
+//     flex: 1,
+//     fontSize: 16,
+//     fontWeight: "600",
+//     color: "#d5e8c5",
+//     letterSpacing: 0.2,
+//   },
+//   menuTextLogout: {
+//     color: "#ff6b6b",
+//     fontWeight: "700",
+//   },
+//   menuArrow: {
+//     fontSize: 24,
+//     color: "#5a6b4a",
+//     fontWeight: "300",
+//   },
+//   menuDivider: {
+//     height: 1,
+//     backgroundColor: "rgba(255,255,255,0.06)",
+//     marginVertical: 8,
+//     marginHorizontal: 20,
+//   },
+//   menuFooter: {
+//     paddingHorizontal: 20,
+//     paddingVertical: 16,
+//     borderTopWidth: 1,
+//     borderTopColor: "rgba(255,255,255,0.06)",
+//     backgroundColor: "rgba(0,0,0,0.2)",
+//   },
+//   menuFooterText: {
+//     fontSize: 12,
+//     fontWeight: "700",
+//     color: "#6b7d5b",
+//     textAlign: "center",
+//     marginBottom: 2,
+//   },
+//   menuFooterSubtext: {
+//     fontSize: 10,
+//     color: "#4a5a3a",
+//     textAlign: "center",
+//     fontWeight: "600",
+//   },
+
+//   flashWrap: {
+//     flexDirection: "row", backgroundColor: "#1e2b16", paddingHorizontal: 12, paddingVertical: 10,
+//     alignItems: "center", marginHorizontal: 16, marginTop: 12, borderRadius: 12, borderWidth: 1, borderColor: "#384f2d",
+//   },
+//   flashBadge: { width: 30, alignItems: "center", justifyContent: "center", marginRight: 10 },
+//   flashTitle: { color: "#d5f0c4", fontWeight: "800", fontSize: 15 },
+//   flashMsg: { color: "#c8e3b3", fontSize: 13 },
+//   flashClose: { color: "#b4ccaf", fontSize: 18, fontWeight: "900" },
+// });
+
+
 // components/screens/HomeScreen.js
 import React, { useEffect, useState, useCallback } from "react";
 import {
@@ -956,7 +1605,7 @@ export default function HomeScreen({ navigation, route }) {
   // Count recycle forms
   const refreshRecycleCount = useCallback(async (uid) => {
     try {
-      if (!uid) return;
+      if (!uid || !auth.currentUser) return; // guard during/after logout
       const q1 = query(collection(db, "recycleForms"), where("uid", "==", uid));
       const snap1 = await getCountFromServer(q1);
       let count = snap1.data().count || 0;
@@ -969,16 +1618,30 @@ export default function HomeScreen({ navigation, route }) {
 
       setTotalRecycles(count);
     } catch (e) {
+      // Ignore expected permission error when user is gone
+      if (e?.code === "permission-denied" && !auth.currentUser) return;
       console.log("[Home] recycle count error:", e?.code, e?.message);
     }
   }, []);
 
-  // Auth + live profile
+  // Auth + live profile (guarded + cleaned)
   useEffect(() => {
+    let mounted = true;
     let unsubscribeUser;
 
-    const unsub = onAuthStateChanged(auth, async (u) => {
+    const stopUserListener = () => {
+      if (unsubscribeUser) {
+        unsubscribeUser();
+        unsubscribeUser = undefined;
+      }
+    };
+
+    const unsubAuth = onAuthStateChanged(auth, async (u) => {
+      // on auth change, always clear current listener/state first
+      stopUserListener();
+
       if (!u) {
+        if (!mounted) return;
         setUserInfo(null);
         setRole(null);
         setProfile(null);
@@ -986,62 +1649,108 @@ export default function HomeScreen({ navigation, route }) {
         return;
       }
 
+      if (!mounted) return;
+
       setUserInfo({ uid: u.uid, email: u.email, displayName: u.displayName || "" });
 
       const userRef = doc(db, "users", u.uid);
       const centerRef = doc(db, "recycleCenters", u.uid);
 
-      unsubscribeUser = onSnapshot(userRef, async (userSnap) => {
-        if (userSnap.exists()) {
-          const user = userSnap.data();
-          const r = user?.role ?? "customer";
-          setRole(r);
+      unsubscribeUser = onSnapshot(
+        userRef,
+        async (userSnap) => {
+          if (!mounted) return;
+          // If user signs out between scheduling this callback and now, skip
+          if (!auth.currentUser) return;
 
-          if (r === "center") {
-            const centerSnap = await getDoc(centerRef);
-            setProfile(centerSnap.exists() ? centerSnap.data() : user);
+          if (userSnap.exists()) {
+            const user = userSnap.data();
+            const r = user?.role ?? "customer";
+            setRole(r);
+
+            if (r === "center") {
+              try {
+                const centerSnap = await getDoc(centerRef);
+                if (!mounted || !auth.currentUser) return;
+                setProfile(centerSnap.exists() ? centerSnap.data() : user);
+              } catch (e) {
+                if (e?.code === "permission-denied" && !auth.currentUser) return;
+                console.warn("[Home] center getDoc error", e);
+              }
+            } else {
+              setProfile(user);
+            }
           } else {
-            setProfile(user);
+            try {
+              const centerSnap = await getDoc(centerRef);
+              if (!mounted || !auth.currentUser) return;
+              if (centerSnap.exists()) {
+                setRole("center");
+                setProfile(centerSnap.data());
+              } else {
+                setRole("customer");
+                setProfile(null);
+              }
+            } catch (e) {
+              if (e?.code === "permission-denied" && !auth.currentUser) return;
+              console.warn("[Home] user missing; center lookup error", e);
+            }
           }
-        } else {
-          const centerSnap = await getDoc(centerRef);
-          if (centerSnap.exists()) {
-            setRole("center");
-            setProfile(centerSnap.data());
-          } else {
-            setRole("customer");
-            setProfile(null);
-          }
+        },
+        (err) => {
+          // Ignore the expected error that fires during sign-out
+          if (err?.code === "permission-denied" && !auth.currentUser) return;
+          console.warn("[Home] user onSnapshot error", err);
         }
-      });
+      );
     });
 
     return () => {
-      unsub();
-      unsubscribeUser && unsubscribeUser();
+      mounted = false;
+      stopUserListener();
+      unsubAuth();
     };
   }, []);
 
+  // Refresh recycle count when signed in
   useEffect(() => {
     if (userInfo?.uid) {
       refreshRecycleCount(userInfo.uid);
     }
   }, [userInfo?.uid, profile?.points, refreshRecycleCount]);
 
-  // Recent events preview
+  // Recent events preview — attach ONLY while signed in (to avoid errors on logout)
   useEffect(() => {
+    if (!auth.currentUser) return;
+
+    let mounted = true;
     const q = query(collection(db, "events"), orderBy("createdAt", "desc"), limit(4));
-    const unsub = onSnapshot(q, (snap) => {
-      const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      setEventsPreview(items);
-    });
-    return () => unsub();
-  }, []);
+
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        if (!mounted || !auth.currentUser) return;
+        const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        setEventsPreview(items);
+      },
+      (err) => {
+        if (err?.code === "permission-denied" && !auth.currentUser) return;
+        console.warn("[Home] events onSnapshot error", err);
+      }
+    );
+
+    return () => {
+      mounted = false;
+      unsub();
+    };
+  }, [userInfo?.uid]); // re-attach when auth changes
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      // Close menu immediately so the screen stops interacting
       setMenuOpen(false);
+      // Sign out: auth listener will unmount all gated listeners safely
+      await signOut(auth);
       navigation.reset({ index: 0, routes: [{ name: "LoginScreen" }] });
     } catch (e) {
       Alert.alert("Error", e?.message || "Failed to log out. Please try again.");
@@ -1081,11 +1790,10 @@ export default function HomeScreen({ navigation, route }) {
     if (isDivider) {
       return <View style={styles.menuDivider} />;
     }
-    
     return (
-      <TouchableOpacity 
-        style={[styles.menuItem, isLogout && styles.menuItemLogout]} 
-        onPress={onPress} 
+      <TouchableOpacity
+        style={[styles.menuItem, isLogout && styles.menuItemLogout]}
+        onPress={onPress}
         hitSlop={HIT}
         activeOpacity={0.7}
       >
@@ -1264,7 +1972,7 @@ export default function HomeScreen({ navigation, route }) {
             </View>
 
             {/* Menu Items */}
-            <ScrollView 
+            <ScrollView
               style={styles.menuScrollView}
               showsVerticalScrollIndicator={false}
             >
@@ -1309,8 +2017,8 @@ export default function HomeScreen({ navigation, route }) {
           </View>
 
           {/* Tap outside to close */}
-          <TouchableOpacity 
-            style={{ flex: 1 }} 
+          <TouchableOpacity
+            style={{ flex: 1 }}
             onPress={() => setMenuOpen(false)}
             activeOpacity={1}
           />
