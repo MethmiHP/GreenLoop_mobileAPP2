@@ -1,3 +1,4 @@
+// components/screens/Analytics/UserAnalyticsScreen.js
 import React, { useEffect, useMemo, useState } from "react";
 import {
   View, Text, StyleSheet, TouchableOpacity, Dimensions,
@@ -13,7 +14,6 @@ import * as Print from "expo-print";
 
 const { width } = Dimensions.get("window");
 
-const BG = "#1E2500";
 const CARD = "#1E2500";
 const SOFT = "rgba(255,255,255,0.08)";
 const ACCENT = "#809C13";
@@ -59,21 +59,28 @@ async function fetchFormsSince(uid, sinceDate) {
 /* --------------------------
    Simple BarChart (no deps)
 ---------------------------*/
-function BarChart({ values = [], labels = [] }) {
+function BarChart({ values = [], labels = [], height = 180 }) {
   const max = Math.max(1, ...values);
+  const barH = height - 40;
   return (
-    <View style={styles.chartBox}>
-      <View style={{ flexDirection: "row", alignItems: "flex-end", height: 140 }}>
+    <View style={[styles.chartBox, { minHeight: height }]}>
+      <View style={{ flexDirection: "row", alignItems: "flex-end", height: barH }}>
         {values.map((v, i) => (
           <View key={i} style={{ flex: 1, alignItems: "center" }}>
-            <View style={[styles.bar, { height: (v / max) * 120 }]} />
+            <View style={[styles.bar, { height: (v / max) * (barH - 20) }]} />
             <Text style={styles.barVal}>{v}</Text>
           </View>
         ))}
       </View>
-      <View style={{ flexDirection: "row", marginTop: 6 }}>
+      <View style={{ flexDirection: "row", marginTop: 8 }}>
         {labels.map((l, i) => (
-          <Text key={i} style={[styles.barLabel, { flex: 1, textAlign: "center" }]} numberOfLines={1}>{l}</Text>
+          <Text
+            key={i}
+            style={[styles.barLabel, { flex: 1, textAlign: "center" }]}
+            numberOfLines={1}
+          >
+            {l}
+          </Text>
         ))}
       </View>
     </View>
@@ -95,41 +102,26 @@ function toCSV(rows) {
   return lines.join("\n");
 }
 
-// A single saver that works on iOS/Android, Expo Go & builds.
-// 1) Android: try StorageAccessFramework (SAF) if available.
-// 2) Otherwise: fall back to the Share sheet.
-// 3) Final fallback: copy into app's documentDirectory and show the path.
+// Android/iOS friendly saver
 async function saveFileSmart({ srcUri, filename, mimeType }) {
   try {
     if (Platform.OS === "android") {
       const SAF = FileSystem.StorageAccessFramework;
-      if (SAF && SAF.requestDirectoryPermissionsAsync && SAF.createFileAsync) {
+      if (SAF?.requestDirectoryPermissionsAsync && SAF?.createFileAsync) {
         const perm = await SAF.requestDirectoryPermissionsAsync();
         if (perm?.granted) {
-          const base64 = await FileSystem.readAsStringAsync(srcUri, {
-            encoding: FileSystem.EncodingType.Base64,
-          });
-          const destUri = await SAF.createFileAsync(
-            perm.directoryUri,
-            filename,
-            mimeType
-          );
-          await FileSystem.writeAsStringAsync(destUri, base64, {
-            encoding: FileSystem.EncodingType.Base64,
-          });
+          const base64 = await FileSystem.readAsStringAsync(srcUri, { encoding: FileSystem.EncodingType.Base64 });
+          const destUri = await SAF.createFileAsync(perm.directoryUri, filename, mimeType);
+          await FileSystem.writeAsStringAsync(destUri, base64, { encoding: FileSystem.EncodingType.Base64 });
           Alert.alert("Saved", `Exported to selected folder:\n${filename}`);
           return;
         }
       }
     }
-
-    // Share sheet fallback (works in Expo Go both platforms)
     if (await Sharing.isAvailableAsync()) {
       await Sharing.shareAsync(srcUri, { mimeType, UTI: mimeType });
       return;
     }
-
-    // Final fallback: copy inside app docs dir
     const dest = FileSystem.documentDirectory + filename;
     await FileSystem.copyAsync({ from: srcUri, to: dest });
     Alert.alert("Saved", `Saved to app documents:\n${dest}`);
@@ -139,7 +131,6 @@ async function saveFileSmart({ srcUri, filename, mimeType }) {
   }
 }
 
-// Pretty PDF (works on iOS & Android)
 function buildReportHTML({ mode, rows, summary }) {
   const dateNow = new Date().toLocaleString();
   const rowsHtml = rows.map((r, i) => `
@@ -163,7 +154,6 @@ function buildReportHTML({ mode, rows, summary }) {
         h1 { margin: 0 0 4px; }
         h2 { margin: 18px 0 6px; }
         .muted { color: #64748b; font-size: 12px; }
-        .card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
         .kpis { display: flex; gap: 10px; }
         .kpi { flex: 1; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; text-align: center; }
         .kpi .v { font-weight: 800; font-size: 18px; }
@@ -184,16 +174,14 @@ function buildReportHTML({ mode, rows, summary }) {
       </div>
 
       <h2 style="margin-top:16px">Last 90 Days — Detailed Entries</h2>
-      <div class="card">
-        <table>
-          <thead><tr>
-            <th>#</th><th>Date</th><th>District</th><th>City</th>
-            <th style="text-align:right">TotalKg</th>
-            <th style="text-align:right">Points</th><th>Status</th>
-          </tr></thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </div>
+      <table>
+        <thead><tr>
+          <th>#</th><th>Date</th><th>District</th><th>City</th>
+          <th style="text-align:right">TotalKg</th>
+          <th style="text-align:right">Points</th><th>Status</th>
+        </tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
     </body>
   </html>
   `;
@@ -339,7 +327,6 @@ export default function UserAnalyticsScreen({ navigation }) {
     setSummary(s => ({ ...s, totalRecycles: forms.length, earnedPoints: Number(earned.toFixed(1)) }));
   }
 
-  // Build the 90-day data once when exporting
   async function getLast90DayRows() {
     const u = auth.currentUser;
     if (!u) return [];
@@ -360,9 +347,7 @@ export default function UserAnalyticsScreen({ navigation }) {
   async function handleDownload() {
     try {
       const rows = await getLast90DayRows();
-      // Make a nice PDF by default
-      await exportPDF({ mode, rows, summary });
-      // If you want CSV instead, call: await exportCSV(rows);
+      await exportPDF({ mode, rows, summary }); // or await exportCSV(rows)
     } catch (e) {
       Alert.alert("Export failed", e?.message || "Could not export the report.");
     }
@@ -374,16 +359,16 @@ export default function UserAnalyticsScreen({ navigation }) {
   );
 
   return (
-    <SafeAreaView style={[styles.safeRoot]} edges={["left","right"]}>
+    <SafeAreaView style={styles.safeRoot} edges={["left","right","bottom"]}>
       <ImageBackground
         source={require('../../../assets/background_final.png')}
         style={StyleSheet.absoluteFillObject}
         resizeMode="cover"
       />
-      <StatusBar barStyle="light-content" backgroundColor="#809C13" />
+      <StatusBar barStyle="light-content" backgroundColor={ACCENT} />
 
-      {/* Header */}
-      <View style={[styles.headerRow, { paddingTop: insets.top, backgroundColor: '#809C13' }]}>
+      {/* Header (matches Events screen) */}
+      <View style={[styles.headerRow, { paddingTop: useSafeAreaInsets().top + 8 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBtn}>
           <Text style={styles.headerBtnText}>‹</Text>
         </TouchableOpacity>
@@ -391,7 +376,7 @@ export default function UserAnalyticsScreen({ navigation }) {
         <View style={{ width: 42 }} />
       </View>
 
-      {/* Segments */}
+      {/* Segments — larger, spaced */}
       <View style={styles.segmentRow}>
         {["week","month","year"].map(k => (
           <TouchableOpacity
@@ -406,8 +391,8 @@ export default function UserAnalyticsScreen({ navigation }) {
         ))}
       </View>
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 28 }}>
-        {/* Summary */}
+      <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+        {/* KPIs — bigger spacing */}
         <View style={styles.kpiRow}>
           <View style={styles.kpiCard}>
             <Text style={styles.kpiVal}>{summary.totalRecycles}</Text>
@@ -423,20 +408,20 @@ export default function UserAnalyticsScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Chart */}
+        {/* Chart — wider and taller */}
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>
             {mode === "week" ? "Weekly" : mode === "month" ? "Monthly" : "Yearly"} Recycle Analytics
           </Text>
-          <BarChart values={values} labels={labels} />
+          <BarChart values={values} labels={labels} height={210} />
         </View>
 
-        {/* Activity dots */}
+        {/* Activity dots — full width grid feel */}
         <View style={styles.sectionCard}>
           <Text style={styles.sectionTitle}>Your Statistics</Text>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 8 }}>
+          <View style={styles.dotsRow}>
             {(labels || []).map((l, i) => (
-              <View key={i} style={{ alignItems: "center", width: (width - 16*2 - 8*6)/7 }}>
+              <View key={i} style={styles.dotCell}>
                 <Text style={styles.dotLabel} numberOfLines={1}>{l}</Text>
                 <View style={[styles.dot, activityDots[i] && styles.dotActive]} />
               </View>
@@ -444,9 +429,9 @@ export default function UserAnalyticsScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Compact Download button near content end */}
-        <View style={{ paddingHorizontal: 16, marginTop: 12, marginBottom: insets.bottom + 12, alignItems: 'flex-end' }}>
-          <TouchableOpacity style={styles.downloadPrimarySmall} onPress={handleDownload}>
+        {/* Right-aligned primary Download button */}
+        <View style={styles.downloadWrap}>
+          <TouchableOpacity style={styles.downloadPrimary} onPress={handleDownload}>
             <Text style={styles.downloadPrimaryTxt}>Download</Text>
           </TouchableOpacity>
         </View>
@@ -456,40 +441,93 @@ export default function UserAnalyticsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safeRoot: { flex: 1, backgroundColor: 'transparent' },
+  safeRoot: { flex: 1, backgroundColor: "transparent" },
 
-  headerRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 14 },
-  headerBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
+  /* Header */
+  headerRow: {
+    paddingBottom: 10,
+    paddingHorizontal: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: ACCENT,
+  },
+  headerBtn: {
+    width: 42, height: 42, borderRadius: 21,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    alignItems: "center", justifyContent: "center",
+  },
   headerBtnText: { color: "#fff", fontSize: 18, fontWeight: "900" },
-  headerTitle: { flex: 1, textAlign: "center", color: TEXT, fontSize: 20, fontWeight: "800", fontFamily: Platform.select({ ios: "Georgia", android: "serif" }) },
-  downloadBtn: { paddingHorizontal: 12, paddingVertical: 8, backgroundColor: ACCENT, borderRadius: 10 },
-  downloadTxt: { color: "#10270a", fontWeight: "900" },
+  headerTitle: {
+    flex: 1, textAlign: "center", color: TEXT, fontSize: 20, fontWeight: "800",
+    fontFamily: Platform.select({ ios: "Georgia", android: "serif" }),
+  },
 
-  footerBar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 16 },
-  downloadPrimary: { height: 48, borderRadius: 12, backgroundColor: ACCENT, alignItems: "center", justifyContent: "center" },
-  downloadPrimarySmall: { height: 44, paddingHorizontal: 22, borderRadius: 12, backgroundColor: ACCENT, alignItems: "center", justifyContent: "center" },
-  downloadPrimaryTxt: { color: "#0b1d12", fontWeight: "900" },
-
-  segmentRow: { flexDirection: "row", paddingHorizontal: 16, marginBottom: 6, marginTop: 12, gap: 8 },
-  segmentBtn: { flex: 1, height: 42, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.08)", alignItems: "center", justifyContent: "center" },
-  segmentActive: { backgroundColor: "#3f5e1d" },
+  /* Segments */
+  segmentRow: { flexDirection: "row", paddingHorizontal: 16, marginTop: 12, gap: 10 },
+  segmentBtn: {
+    flex: 1, height: 46, borderRadius: 14,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    alignItems: "center", justifyContent: "center",
+    borderWidth: 1, borderColor: SOFT,
+  },
+  segmentActive: { backgroundColor: "#3f5e1d", borderColor: ACCENT },
   segmentTxt: { color: SUB, fontWeight: "800" },
   segmentTxtActive: { color: "#eaf7de" },
 
-  kpiRow: { flexDirection: "row", paddingHorizontal: 16, gap: 10, marginTop: 8 },
-  kpiCard: { flex: 1, borderRadius: 14, backgroundColor: CARD, borderWidth: 1, borderColor: SOFT, paddingVertical: 14, alignItems: "center" },
-  kpiVal: { color: "#fff", fontSize: 20, fontWeight: "900" },
-  kpiLabel: { color: SUB, fontSize: 12, marginTop: 4, fontWeight: "700" },
+  /* KPIs */
+  kpiRow: { flexDirection: "row", paddingHorizontal: 16, gap: 12, marginTop: 12 },
+  kpiCard: {
+    flex: 1, borderRadius: 16, backgroundColor: CARD, borderWidth: 1, borderColor: SOFT,
+    paddingVertical: 16, alignItems: "center",
+  },
+  kpiVal: { color: "#fff", fontSize: 22, fontWeight: "900" },
+  kpiLabel: { color: SUB, fontSize: 12, marginTop: 6, fontWeight: "700" },
 
-  sectionCard: { marginHorizontal: 16, marginTop: 12, padding: 14, borderRadius: 18, backgroundColor: CARD, borderWidth: 1, borderColor: SOFT },
-  sectionTitle: { color: "#1E2500", fontWeight: "800", marginBottom: 8 },
+  /* Sections */
+  sectionCard: {
+    marginHorizontal: 16, marginTop: 14,
+    padding: 16, borderRadius: 18,
+    backgroundColor: CARD, borderWidth: 1, borderColor: SOFT,
+  },
+  sectionTitle: { color: "#e7f2d9", fontWeight: "800", marginBottom: 10 },
 
-  chartBox: { backgroundColor: "#1E2500", borderRadius: 12, paddingVertical: 10, paddingHorizontal: 8, borderWidth: 1, borderColor: SOFT },
-  bar: { width: 22, borderRadius: 6, backgroundColor: ACCENT, marginHorizontal: 6 },
+  /* Chart */
+  chartBox: {
+    backgroundColor: "#1E2500",
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: SOFT,
+  },
+  bar: { width: 26, borderRadius: 8, backgroundColor: ACCENT, marginHorizontal: 6 },
   barVal: { color: "#fff", fontSize: 11, textAlign: "center", marginTop: 6, opacity: 0.9 },
   barLabel: { color: "#cbd5e1", fontSize: 11 },
 
+  /* Dots Grid */
+  dotsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    rowGap: 10,
+  },
+  dotCell: {
+    width: (width - 16 * 2 - 8 * 6) / 7,
+    alignItems: "center",
+  },
   dotLabel: { color: "#e7f2d9", fontSize: 12, marginBottom: 6, fontWeight: "700" },
-  dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: "#e7f2d9", backgroundColor: "transparent" },
-  dotActive: { backgroundColor: ACCENT, borderColor: ACCENT, shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: { width: 0, height: 3 } },
+  dot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: "#e7f2d9", backgroundColor: "transparent" },
+  dotActive: {
+    backgroundColor: ACCENT, borderColor: ACCENT,
+    shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: { width: 0, height: 3 },
+  },
+
+  /* Download */
+  downloadWrap: { paddingHorizontal: 16, marginTop: 14, alignItems: "flex-end" },
+  downloadPrimary: {
+    height: 48, paddingHorizontal: 22, borderRadius: 12,
+    backgroundColor: ACCENT, alignItems: "center", justifyContent: "center",
+    shadowColor: "#000", shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 6 },
+  },
+  downloadPrimaryTxt: { color: "#0b1d12", fontWeight: "900" },
 });
