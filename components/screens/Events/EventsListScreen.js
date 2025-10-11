@@ -1,6 +1,5 @@
-EventsListScreen.js
-
-import React, { useEffect, useState } from 'react';
+// components/screens/EventsListScreen.js
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,129 +7,171 @@ import {
   FlatList,
   StyleSheet,
   ActivityIndicator,
-  SafeAreaView
+  ImageBackground,
+  StatusBar,
+  RefreshControl,
+  Platform,
 } from 'react-native';
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
-import { ImageBackground, StyleSheet as RNStyleSheet } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { collection, query, orderBy, getDocs } from 'firebase/firestore';
 import { db } from '../../../firebase';
-import { Ionicons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const BG = '#1E2500';
+const CARD = '#1E2500';
+const SOFT = 'rgba(255,255,255,0.08)';
+const ACCENT = '#809C13';
+const SUB = '#a7bfae';
 
 export default function EventsListScreen({ navigation }) {
   const insets = useSafeAreaInsets();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    const q = query(collection(db, 'events'), orderBy('createdAt', 'desc'));
-    const unsub = onSnapshot(q, (snap) => {
-      const items = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-      setEvents(items);
+  const loadEvents = useCallback(async () => {
+    setLoading(true);
+    try {
+      const q = query(collection(db, 'events'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      setEvents(list);
+    } catch (error) {
+      console.error("Error fetching events:", error);
+    } finally {
       setLoading(false);
-    });
-    return () => unsub();
+    }
   }, []);
 
-  if (loading) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#92c21a" />
-      </View>
-    );
-  }
+  useEffect(() => {
+    loadEvents();
+  }, [loadEvents]);
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadEvents();
+    setRefreshing(false);
+  };
 
   return (
-    <SafeAreaView style={styles.root}>
+    <SafeAreaView edges={['bottom']} style={styles.safeRoot}>
+      <StatusBar barStyle="light-content" backgroundColor={ACCENT} />
       <ImageBackground
         source={require('../../../assets/background_final.png')}
-        style={RNStyleSheet.absoluteFillObject}
+        style={StyleSheet.absoluteFillObject}
         resizeMode="cover"
-      />
-      {/* Header */}
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.hBtn}>
-          <Ionicons name="arrow-back" size={22} color="#fff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Events</Text>
-        <View style={{ width: 42 }} /> 
-      </View>
+      >
+        <View style={styles.bg}>
+          {/* Header */}
+          <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+            <TouchableOpacity style={styles.circleBtn} onPress={() => navigation.goBack()}>
+              <Text style={styles.iconTxt}>‹</Text>
+            </TouchableOpacity>
 
-      {/* Events List */}
-      <FlatList
-        data={events}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{ padding: 16 }}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={styles.card}
-            onPress={() =>
-              navigation.navigate('EventDetailScreen', { event: item })
-            }
-          >
-            <View style={{ flex: 1 }}>
-              <Text style={styles.title}>{item.title}</Text>
-              <Text style={styles.description}>{item.description}</Text>
+            <Text style={styles.headerTitle}>Events</Text>
+
+            <View style={styles.circleBtn}>
+              <Text style={styles.iconTxt}>📅</Text>
             </View>
-            <Ionicons name="chevron-forward" size={20} color="#fff" />
-          </TouchableOpacity>
-        )}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>No events yet</Text>
-        }
-      />
+          </View>
+
+          {/* Content */}
+          {loading ? (
+            <ActivityIndicator style={{ marginTop: 24 }} color="#eaf7de" />
+          ) : events.length === 0 ? (
+            <View style={{ padding: 18 }}>
+              <View style={styles.card}>
+                <Text style={{ color: '#eaf7de', fontWeight: '800', marginBottom: 6 }}>
+                  No events found
+                </Text>
+                <Text style={{ color: SUB }}>
+                  There aren’t any events available yet.
+                </Text>
+              </View>
+            </View>
+          ) : (
+            <FlatList
+              contentContainerStyle={{ padding: 14, paddingBottom: insets.bottom + 24 }}
+              data={events}
+              keyExtractor={(item) => item.id}
+              refreshControl={
+                <RefreshControl tintColor="#fff" refreshing={refreshing} onRefresh={onRefresh} />
+              }
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.card}
+                  onPress={() =>
+                    navigation.navigate('EventDetailScreen', { event: item })
+                  }
+                >
+                  <View style={{ marginBottom: 6 }}>
+                    <Text style={styles.cardTitle}>{item.title || 'Untitled Event'}</Text>
+                    {item.date ? (
+                      <Text style={styles.place}>📆 {item.date}</Text>
+                    ) : null}
+                  </View>
+
+                  <Text style={styles.description}>
+                    {item.description || 'No description provided.'}
+                  </Text>
+
+                  {item.location ? (
+                    <Text style={styles.place}>📍 {item.location}</Text>
+                  ) : null}
+                </TouchableOpacity>
+              )}
+              ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+            />
+          )}
+        </View>
+      </ImageBackground>
     </SafeAreaView>
   );
 }
 
+// Styles
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
-  center: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+  safeRoot: { flex: 1, backgroundColor: BG },
+  bg: { flex: 1, backgroundColor: 'transparent' },
+
   header: {
-    backgroundColor: '#809C13',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
     paddingBottom: 10,
-  },
-  hBtn: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontFamily: 'serif',
-    fontWeight: '800',
-    textAlign: 'center',
-    flex: 1,
-  },
-  card: {
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E2500',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 14,
-    shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 8,
+    backgroundColor: ACCENT,
   },
-  title: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 16,
-    marginBottom: 4,
-  },
-  description: {
-    color: '#d4e6d0',
-    fontSize: 13,
-  },
-  emptyText: {
-    color: '#fff',
+  headerTitle: {
+    flex: 1,
     textAlign: 'center',
-    marginTop: 20,
+    color: '#eaf7de',
+    fontSize: 20,
+    fontWeight: '800',
+    fontFamily: Platform.select({ ios: 'Georgia', android: 'serif' }),
   },
+  circleBtn: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: SOFT,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconTxt: { color: '#eaf7de', fontSize: 18, fontWeight: '900' },
+
+  card: {
+    backgroundColor: CARD,
+    borderRadius: 18,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: SOFT,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 10,
+  },
+  cardTitle: { color: ACCENT, fontSize: 16, fontWeight: '900' },
+  description: { color: '#d6ead7', fontSize: 13, marginTop: 4, marginBottom: 4 },
+  place: { color: SUB, marginTop: 2 },
 });
+
