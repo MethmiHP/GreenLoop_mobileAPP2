@@ -529,11 +529,11 @@ export default function ProfileScreen({ navigation }) {
                       source={
                         form.photoURL
                           ? { uri: form.photoURL }
-                          : require('../../assets/default_user.png')
+                          : require('../../assets/user_avatar.png')
                       }
                       style={styles.avatar}
                     />
-                    <Text style={styles.avatarText}>Edit Profile Picture</Text>
+                    {/* <Text style={styles.avatarText}>Profile Picture</Text> */}
                   </View>
                   <View style={styles.inputRow}>
                     <TextInput
