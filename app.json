@@ -6,7 +6,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": false,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -16,6 +15,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.sjay.greenloop",
+      "versionCode": 3, 
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -25,11 +26,15 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-
     "extra": {
       "GOOGLE_AI_API_KEY": "AIzaSyDB_9UylBpDKMztdST6yGDNzFb9_ELR_3Q",
-      "GOOGLE_AI_MODEL": "gemini-2.0-flash"
+      "GOOGLE_AI_MODEL": "gemini-2.0-flash",
+      "eas": {
+        "projectId": "c60e9146-92a3-4932-bf2c-920ec3cf9c15"
+      }
+    },
+    "experiments": {
+      "newArchEnabled": true 
     }
   }
 }
-
