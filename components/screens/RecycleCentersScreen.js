@@ -629,10 +629,10 @@ export default function RecycleCentersScreen({ navigation }) {
             </TouchableOpacity>
 
             <Text style={styles.headerTitle}>Recycle Centers</Text>
-
+{/* 
             <TouchableOpacity style={styles.circleBtn} onPress={() => {}}>
               <Text style={styles.iconTxt}>🔔</Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
 
           {loading ? (

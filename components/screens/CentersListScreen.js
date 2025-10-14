@@ -1528,9 +1528,9 @@ export default function CentersListScreen() {
 
           <Text style={styles.title}>Recycle Centers</Text>
 
-          <View style={styles.circleBtn}>
+          {/* <View style={styles.circleBtn}>
             <Text style={styles.iconTxt}>🔍</Text>
-          </View>
+          </View> */}
         </View>
 
         <Text style={styles.sub}>
